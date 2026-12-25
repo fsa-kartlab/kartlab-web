@@ -1,0 +1,8 @@
+/* Nur Browser-Fassung: auf breiten Bildschirmen Inhalt mittig statt über die ganze Breite */
+@media (min-width:1000px){
+  header{padding-left:calc(50vw - 460px);padding-right:calc(50vw - 460px)}
+  #main{max-width:920px;margin-left:auto;margin-right:auto}
+  #nav{padding-left:calc(50vw - 460px);padding-right:calc(50vw - 460px)}
+  .turnend{padding-left:calc(50vw - 444px);padding-right:calc(50vw - 444px)}
+  .fab{right:calc(50vw - 450px)}
+}

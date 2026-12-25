@@ -1,0 +1,1013 @@
+/* KartLab – Design-System (v2.13, Apple-Stil in den Logo-Farben)
+   Ein Akzent (Orange) fuer Aktionen, Gruen/Rot nur fuer Status,
+   drei Fahrerfarben nur zur Unterscheidung der Fahrer.
+   Neutrale Grautoene wie bei iOS (gruppierte Listen auf schwarzem bzw. hellgrauem Grund),
+   Raster 4/8 px, Systemschrift, Touch-Ziele mind. 48 px (Handschuhe). */
+:root{
+  /* v2.13: Farben aus dem Logo – Nachtblau (#22476f→#14304f), Orange #f2690c, Weiß #f7f8fa, Silber #cfd8e3.
+     Kontraste (WCAG): mute/card 5,95 · dim/card2 9,71 · acc/card2 4,53 · acc/card 4,96 · on-acc/acc 6,12 */
+  --bg:#0b1a2c; --card:#13263d; --card2:#182d46; --card3:#22405f; --line:#2a4462; --line2:#1d3550;
+  --sep:rgba(120,148,180,.32);   /* Haarlinie zwischen Listenzeilen */
+  --tx:#f7f8fa; --dim:#cfd8e3; --mute:#93a3b8;
+  --acc:#f2690c; --on-acc:#111; --gain:#c77dff; --purple:#c77dff; --purple-bg:#4c1d95; --purple-tx:#e9d5ff; --ok:#34c759; --bad:#ff453a; --bad-tx:#ff8a80;
+  --d1:var(--acc); --d2:#5aa9e6; --d3:#e6b45a;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px;
+  --r:12px; --rs:10px;
+  --mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace;
+  --sk:#4a5d78; --sk2:#7d8da3; --nav:#0e1f33; --star:#7d8da3; --skn:#5aa9e6;
+}
+/* Sonnenmodus: helles Schema mit hohem Kontrast fuer direkte Sonne.
+   Akzent dunkler (#c24e00), damit Orange auf Weiss lesbar bleibt (Kontrast > 4.5:1). */
+html.sun{
+  /* Sonne: Logo-Blau als Schrift, Orange dunkler (#c24e00 auf Weiß 4,79:1) */
+  --bg:#eef2f7; --card:#ffffff; --card2:#e3e9f1; --card3:#d5dde8; --line:#c3cedb; --line2:#dde4ec;
+  --sep:rgba(20,48,79,.22);
+  --tx:#0f2238; --dim:#22476f; --mute:#4a5a70; --gain:#7b2cbf; --purple:#7b2cbf; --purple-bg:#ede9fe; --purple-tx:#6d28d9;
+  --acc:#c24e00; --on-acc:#ffffff; --ok:#13773d; --bad:#c62828; --bad-tx:#b3261e;
+  --sk:#8a97aa; --sk2:#4a5a70; --nav:#f7f9fc; --star:#5d6d84; --skn:#1d5f9e; --d3:#9a6a00;
+}
+html.sun .cmprow.best{background:var(--purple-bg);border-color:var(--purple)}
+html.sun .cmprow.best .cb{color:var(--purple-tx)}
+html.sun .bigbtn.primary small{color:#ffe3cc}
+html.sun #toast button{color:#ffb27a}   /* Akzent auf dunklem Toast: Kontrast > 4.5:1 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:none}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------- Kopfzeile ---------- */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--s1);
+  min-height:56px;padding:calc(var(--s1) + env(safe-area-inset-top)) var(--s2) var(--s1);
+  background:var(--bg);border-bottom:1px solid var(--line2)}
+header h1{font-size:18px;margin:0 0 0 var(--s2);flex:1;font-weight:650;letter-spacing:-.01em}
+.icon{background:none;border:0;color:var(--tx);font-size:28px;line-height:1;
+  min-width:48px;min-height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center}
+.icon:active{background:var(--card2)}
+
+#main{padding:var(--s3) var(--s4) var(--s5)}
+.view{animation:fade .18s ease}
+@keyframes fade{from{opacity:.5}to{opacity:1}}
+.hidden,[hidden]{display:none !important}
+
+/* ---------- Karten, Formulare ---------- */
+.card{background:var(--card);border-radius:var(--r);padding:var(--s4);margin-bottom:var(--s3)}
+.card h3{margin:0 0 var(--s3);font-size:13px;font-weight:650;color:var(--dim);letter-spacing:.02em}
+
+label{display:block;margin:0 0 var(--s3);font-size:13px;color:var(--dim)}
+label.chk{display:flex;align-items:center;gap:var(--s2);color:var(--tx);font-size:15px;min-height:44px}
+label.chk input{width:22px;height:22px;margin:0;accent-color:var(--acc)}
+input,select,textarea{width:100%;margin-top:var(--s1);background:var(--card2);color:var(--tx);
+  border:1px solid transparent;border-radius:var(--rs);padding:12px;font-size:16px;font-family:inherit;min-height:48px}
+input::placeholder,textarea::placeholder{color:var(--mute)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+textarea{resize:vertical;line-height:1.5}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s2)}
+
+/* ---------- Buttons: eine Hauptaktion je Bildschirm ---------- */
+.btn{background:var(--card2);color:var(--tx);border:1px solid transparent;border-radius:var(--rs);
+  padding:12px 14px;font-size:15px;font-weight:550;flex:1;min-height:48px;line-height:1.25}
+.btn:active{background:var(--card3)}
+.btn:disabled{opacity:.45}
+.btn.primary{background:var(--acc);color:var(--on-acc);font-weight:650}
+.btn.primary:active{filter:brightness(.92)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.danger{background:transparent;border-color:transparent;color:var(--bad-tx)}
+.btnrow{display:flex;gap:var(--s2);margin-bottom:var(--s2);align-items:center}
+.btnrow.pad{margin:var(--s3) 0}
+.filelbl{display:flex;align-items:center;justify-content:center;margin:0;color:var(--tx);font-size:15px}
+
+/* ---------- Listen ---------- */
+.toolbar{margin-bottom:var(--s3)}
+.list{display:flex;flex-direction:column;gap:var(--s2)}
+.item{background:var(--card);border-radius:var(--r);padding:var(--s3) var(--s4);display:flex;gap:var(--s3);
+  align-items:center;min-height:64px;cursor:pointer}
+.item:active{background:var(--card2)}
+.item .m{flex:1;min-width:0}
+.item .t{font-weight:600;font-size:15px}
+.item .s{font-size:13px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .b{font:600 15px/1 var(--mono);color:var(--acc)}
+.empty{color:var(--dim);text-align:center;padding:48px 16px;font-size:15px}
+
+.fab{position:fixed;right:var(--s4);bottom:calc(84px + env(safe-area-inset-bottom));width:60px;height:60px;
+  border-radius:18px;background:var(--acc);color:var(--on-acc);border:0;font-size:30px;line-height:1;
+  box-shadow:0 6px 18px rgba(0,0,0,.45);z-index:15}
+.fab:active{filter:brightness(.92)}
+
+/* ---------- aufklappbare Gruppen ---------- */
+.grp{background:var(--card);border-radius:var(--r);margin-bottom:var(--s3);overflow:hidden}
+.grp>summary{padding:var(--s4);min-height:56px;font-weight:600;cursor:pointer;list-style:none;display:flex;gap:var(--s3);align-items:center}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary span{color:var(--acc);width:20px;text-align:center}
+.grp>summary em{margin-left:auto;font-style:normal;font-size:13px;color:var(--dim);font-weight:400;text-align:right}
+.grp>summary::after{content:'›';color:var(--mute);font-size:22px;line-height:1;transition:transform .18s}
+.grp[open]>summary::after{transform:rotate(90deg)}
+.grpbody{padding:0 var(--s4) var(--s4);border-top:1px solid var(--line2)}
+.fields{padding-top:var(--s3)}
+
+.quad{margin:0 0 var(--s3)}
+.quad .qt{font-size:13px;color:var(--dim);margin-bottom:var(--s1)}
+.quad .qg{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.quad .qc{position:relative}
+.quad .qc b{position:absolute;left:10px;top:50%;transform:translateY(-50%);font:600 11px/1 system-ui,sans-serif;color:var(--dim)}
+.quad .qc input{padding-left:36px;margin:0}
+
+.hint{font-size:13px;color:var(--dim);margin:var(--s2) 0;line-height:1.5}
+.density{margin-top:var(--s2);padding:var(--s3);background:var(--card2);border-radius:var(--rs);font-size:14px}
+.density b{color:var(--acc)}
+
+/* ---------- Runden, Statistik ---------- */
+.laps{display:flex;flex-direction:column;gap:var(--s1);margin:var(--s2) 0}
+.lap{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) 10px;background:var(--card2);border-radius:var(--s2);font-size:14px}
+.lap .n{color:var(--dim);width:28px;font-size:12px}
+.lap .v{flex:1;font:600 16px/1 var(--mono)}
+.lap .d{font:12px/1 var(--mono);color:var(--dim)}
+.lap .x{background:none;border:0;color:var(--dim);font-size:20px;padding:0 6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);font-size:13px;color:var(--dim)}
+.stats div{background:var(--card2);padding:10px;border-radius:10px}
+.stats b{display:block;font:600 16px/1.3 var(--mono);color:var(--tx)}
+.mono{font-family:var(--mono)}
+.big{font-size:20px;font-weight:600}
+
+/* ---------- Streckenlayout, Marker ---------- */
+.layoutwrap{position:relative;margin:var(--s3) 0;border-radius:var(--rs);overflow:hidden;background:var(--card2)}
+.layoutwrap img{width:100%;display:block}
+.layoutwrap.arm{outline:2px dashed var(--acc)}
+.layoutwrap>.hint{padding:var(--s3);margin:0}
+.osmcredit{font-size:11px;color:var(--dim);text-align:right;margin:calc(-1 * var(--s2)) 0 var(--s3)}
+.mk{position:absolute;transform:translate(-50%,-50%);min-width:26px;height:26px;border-radius:13px;
+  background:var(--acc);color:var(--on-acc);font:700 12px/22px system-ui,sans-serif;text-align:center;border:2px solid #111;padding:0 4px}
+.mk.sel{background:var(--ok)}
+.mk.sec{background:#1d8a4a;border-color:#7be0a5;color:#fff}
+.mk.sec.sf{background:var(--bad);border-color:#ffb3ae}
+.cornerlist{display:flex;flex-direction:column;gap:var(--s2)}
+.cn{display:flex;gap:var(--s2);align-items:center;background:var(--card2);padding:var(--s2);border-radius:10px}
+.cn .num{width:32px;height:32px;border-radius:16px;background:var(--acc);color:var(--on-acc);font:700 13px/32px system-ui,sans-serif;text-align:center;flex:none}
+.cn input{margin:0;background:var(--card)}
+.cn .x{background:none;border:0;color:var(--dim);font-size:22px;min-width:40px;min-height:40px}
+
+/* ---------- Kurven-Feedback ---------- */
+.cf{background:var(--card2);border-radius:var(--rs);padding:var(--s3);margin-bottom:var(--s2)}
+.cf .h{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
+.cf .h .num{width:28px;height:28px;border-radius:14px;background:var(--acc);color:var(--on-acc);font:700 12px/28px system-ui,sans-serif;text-align:center}
+.cf .h .nm{font-size:14px;color:var(--dim);flex:1}
+.seg{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--s1);margin-bottom:var(--s2)}
+.seg button{background:var(--card);border:1px solid var(--line);color:var(--dim);border-radius:var(--s2);min-height:48px;padding:0;font-size:13px}
+.seg button.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:700}
+.seglab{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:var(--s1)}
+
+/* ---------- Session-Vergleich ---------- */
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}
+table.cmp th,table.cmp td{padding:var(--s2) 6px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+table.cmp th{color:var(--dim);font-weight:600;font-size:12px}
+table.cmp td.k{color:var(--dim);width:38%}
+table.cmp tr.diff td{color:var(--tx)}            /* Unterschiede: Wert normal lesbar, Kennung am Feldnamen */
+table.cmp tr.diff td.k{color:var(--acc);font-weight:600}
+table.cmp tr.diff td.k::before{content:'● ';font-size:10px;vertical-align:1px}
+.cmpgrp{font-weight:650;padding:var(--s3) 6px var(--s1);color:var(--tx)}
+
+/* ---------- Navigation unten (Material-3-Stil: aktive Pille) ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);
+  background:var(--nav);border-top:1px solid var(--line2);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+#nav button{background:none;border:0;color:var(--dim);font-size:11px;font-weight:550;padding:2px 0;min-height:56px;
+  display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center}
+#nav button span{font-size:20px;line-height:28px;width:52px;height:28px;border-radius:14px;transition:background .18s}
+#nav button.active{color:var(--tx)}
+#nav button.active span{background:rgba(242,105,12,.18);color:var(--acc)}
+
+/* ---------- Hinweis-Toast, optional mit Aktion ("Rückgängig") ---------- */
+/* oben statt unten: verdeckt nie die grossen Start/Stopp- und Fahrertasten */
+#toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translate(-50%,-12px);
+  width:max-content;max-width:calc(100vw - 32px);
+  background:#2b303a;color:#fff;padding:12px 16px;border-radius:var(--rs);font-size:14px;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:50;display:flex;align-items:center;gap:var(--s3);
+  box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast span{flex:1}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.act button{pointer-events:auto}  /* nur der Knopf faengt Tipps ab, die Fahrertaste darunter bleibt bedienbar */
+#toast button{background:none;border:0;color:var(--acc);font-weight:700;font-size:14px;padding:var(--s2) var(--s3);margin:-8px -12px -8px 0;min-height:48px}
+
+/* Relevanz-Stern */
+.fw{display:flex;align-items:flex-start;gap:var(--s1)}
+.fw>*:first-child{flex:1;min-width:0}
+.star{background:none;border:0;color:var(--star);font-size:22px;line-height:1;min-width:44px;min-height:48px;margin-top:16px;flex:none}
+.star.on{color:var(--acc)}
+.quad .star{margin-top:0}
+.fw.depoff{display:none}  /* abhaengige Felder (z.B. Reifenrunden nur, wenn der Satz nicht neu ist) */
+
+/* ---------- Sniper ---------- */
+.snipwrap{position:relative;margin:var(--s3) 0;border-radius:var(--rs);overflow:hidden;background:var(--card2);min-height:40px}
+.snipwrap img{width:100%;display:block}
+.snipwrap.arm{outline:2px dashed var(--acc)}
+.sm{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:11px;background:var(--ok);
+  color:#06210f;font:700 11px/18px system-ui,sans-serif;text-align:center;border:2px solid #06210f}
+.snpt{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:15px;
+  background:rgba(53,194,107,.25);border:3px solid var(--ok);box-shadow:0 0 0 2px #06210f}
+.snpt::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:6px;height:6px;border-radius:3px;background:var(--ok)}
+.sc{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:4px;
+  background:#ffd166;color:#111;font:700 12px/18px system-ui,sans-serif;text-align:center;border:2px solid #111}
+.phstrip{display:flex;gap:var(--s2);overflow-x:auto;padding:var(--s1) 0 var(--s2)}
+.phstrip .ph{position:relative;flex:none;width:96px}
+.phstrip .ph img{width:96px;height:72px;object-fit:cover;border-radius:var(--s2)}
+.phstrip .ph button{position:absolute;top:-8px;right:-8px;width:36px;height:36px;border-radius:18px;
+  background:#000c;color:#fff;border:1px solid var(--line);font-size:15px;line-height:1}
+.phstrip .ph input{font-size:12px;padding:6px;margin-top:var(--s1);min-height:32px}
+
+/* ---------- Abstimmung ---------- */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s1);background:var(--card);padding:var(--s1);border-radius:var(--rs);margin-bottom:var(--s3)}
+.tabs .btn{min-height:48px;padding:8px;font-size:14px;border:0}
+.tabs .btn.ghost{background:transparent;color:var(--dim)}
+.tg{background:var(--card);border-radius:var(--r);margin-bottom:var(--s3);overflow:hidden}
+.tg>summary{padding:var(--s4);min-height:56px;font-weight:600;list-style:none;cursor:pointer}
+.tg>summary::-webkit-details-marker{display:none}
+.tsym{font-weight:650;font-size:14px;color:var(--acc);padding:var(--s3) var(--s4) var(--s1)}
+.tm{padding:var(--s2) var(--s4) var(--s3);border-bottom:1px solid var(--line2)}
+.tm .cat{display:inline-block;font-size:11px;font-weight:650;letter-spacing:.02em;color:#111;
+  background:var(--acc);border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.tm .cat.Fahrwerk{background:#5aa9e6}.tm .cat.Motor{background:#e6b45a}.tm .cat.Reifen{background:#8bd17c}
+.tm .do{font-weight:600;font-size:15px;margin-bottom:var(--s1)}
+.tm .why{font-size:13px;color:var(--dim);line-height:1.5}
+.tm .use{margin-top:var(--s2);font-size:13px;background:transparent;border:1px solid var(--line);color:var(--tx);border-radius:var(--s2);padding:8px 12px;min-height:48px}
+.plot{width:100%;height:auto;display:block;background:var(--card2);border-radius:var(--rs);margin:var(--s2) 0}
+
+/* ---------- Wiki: Leseansicht ---------- */
+.wkread{background:var(--card);border-radius:var(--r);padding:var(--s4) var(--s4) var(--s2);margin-bottom:var(--s3)}
+.wkread h2{font-size:20px;line-height:1.25;margin:0 0 var(--s1);letter-spacing:-.01em}
+.wkread .wktags{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s2) 0 var(--s3)}
+.wkread .wktags span{font-size:12px;color:var(--dim);background:var(--card2);border-radius:10px;padding:3px 10px}
+.wkread h4{font-size:15px;margin:var(--s5) 0 var(--s2);color:var(--tx)}
+.wkread p{margin:0 0 var(--s2);line-height:1.55}
+.wkread ul{margin:0 0 var(--s3);padding-left:20px;line-height:1.55}
+.wkread li{margin-bottom:6px}
+.wkread li small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.wkread .wkcat{display:inline-block;font-size:11px;font-weight:650;color:#111;background:var(--acc);border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+.wkread .wkcat.Fahrwerk{background:#5aa9e6}.wkread .wkcat.Motor{background:#e6b45a}.wkread .wkcat.Reifen{background:#8bd17c}
+.wkread a{color:var(--acc);word-break:break-all}
+.wkread .wksrc{font-size:12px;color:var(--mute);border-top:1px solid var(--line2);padding-top:var(--s2);margin-top:var(--s3)}
+
+/* ---------- Rundenzeiten: bis zu drei Fahrer ---------- */
+.lapbtns{display:grid;gap:var(--s2);margin-bottom:var(--s2)}
+.lapbtns button{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:var(--rs);
+  padding:var(--s3);font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px;min-height:56px}
+.lapbtns button:disabled{opacity:.45}
+.lapbtns button .bn,.drv .bn{width:28px;height:28px;border-radius:14px;background:var(--d1);color:#111;
+  font:700 13px/28px system-ui,sans-serif;text-align:center;flex:none}
+.lapbtns button.d2 .bn,.drv.d2 .bn{background:var(--d2)}
+.lapbtns button.d3 .bn,.drv.d3 .bn{background:var(--d3)}
+.lapbtns button .rt{margin-left:auto;font:600 16px/1 var(--mono);color:var(--dim)}
+.drv{display:flex;gap:var(--s2);align-items:center;margin:var(--s3) 0 var(--s2)}
+.drv input{margin:0}
+.drv .nr{max-width:76px}
+.drv .x{background:none;border:0;color:var(--dim);font-size:22px;min-width:44px;min-height:44px}
+#drvCfg>.btn{width:100%;margin:var(--s1) 0 var(--s3)}
+table.lt{width:100%;border-collapse:collapse;font-size:13px;margin:var(--s2) 0}
+table.lt th{font-size:11px;color:var(--dim);font-weight:600;padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}
+table.lt th:first-child{text-align:left}
+table.lt td{padding:var(--s2) 4px;border-bottom:1px solid var(--line2);text-align:right;font:600 15px/1.15 var(--mono)}
+table.lt td:first-child{text-align:left;font:13px/1.1 system-ui,sans-serif;color:var(--dim)}
+table.lt td.best{color:var(--ok)}            /* F1: grün = persönliche Bestzeit */
+table.lt td.best.ob{color:var(--purple)}      /* lila = schnellste Runde überhaupt */
+table.lt td small{display:block;font:11px/1.25 var(--mono);color:var(--dim);font-weight:400}
+table.lt td small.up{color:var(--bad-tx)}
+table.lt td small.dn{color:var(--ok)}
+table.lt tr.newest td{background:var(--card2)}
+table.lt .del{background:none;border:0;color:var(--mute);font-size:18px;min-width:44px;min-height:44px}
+
+/* Zeitenvergleich: Kopfzeile je Fahrer */
+.cmpbar{display:grid;gap:var(--s2);margin:var(--s2) 0 var(--s3)}
+.cmprow{display:grid;grid-template-columns:92px 1fr 76px;gap:var(--s2);align-items:center;
+  background:var(--card2);border:1px solid transparent;border-radius:var(--rs);padding:10px 12px}
+.cmprow .cn{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;padding:0;display:block}
+.cmprow .cb{font:700 15px/1 var(--mono);text-align:right}
+.cmprow .cd{font:600 12px/1.3 var(--mono);text-align:right;color:var(--dim)}
+.cmprow.best{border-color:var(--purple);background:var(--purple-bg)}
+.cmprow.best .cb{color:var(--purple-tx)}
+.cmpgauge{height:8px;background:var(--card);border-radius:4px;overflow:hidden}
+.cmpgauge i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.cmprow.best .cmpgauge i{background:var(--purple)}
+
+/* ---------- Startbildschirm ---------- */
+.startwrap{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s2) 0 var(--s3)}
+.startlogo{width:120px;align-self:center;border-radius:22px;margin:var(--s2) 0 0}
+.startlast{text-align:center;font-size:13px;color:var(--dim);min-height:18px}
+.bigbtn{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;
+  align-items:center;gap:2px var(--s3);text-align:left;
+  background:var(--card);border:1px solid transparent;border-radius:var(--r);
+  color:var(--tx);padding:var(--s4);min-height:76px}
+.bigbtn span{grid-row:1/3;font-size:26px;color:var(--acc);text-align:center;line-height:1}
+.bigbtn b{font-size:17px;font-weight:650}
+.bigbtn small{font-size:13px;color:var(--dim);font-weight:400}
+.bigbtn:active{background:var(--card2)}
+.bigbtn.primary{background:var(--acc)}
+.bigbtn.primary span,.bigbtn.primary b{color:var(--on-acc)}
+.bigbtn.primary small{color:#3a1c00}
+.bigbtn.resume{border-color:var(--ok)}
+.bigbtn.resume span{color:var(--ok)}
+.startstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s2);margin-top:var(--s1)}
+.startstats div{background:var(--card);border-radius:var(--rs);padding:10px var(--s2);text-align:center;font-size:12px;color:var(--dim)}
+.startstats b{display:block;font:600 17px/1.3 var(--mono);color:var(--tx)}
+.fbbtn{width:100%;margin-top:var(--s1);font-size:14px;border-color:transparent;color:var(--dim)}
+
+/* Werbeplatz: reservierte Fläche, standardmäßig ausgeblendet */
+.adslot{min-height:64px;border:1px dashed var(--line);border-radius:var(--rs);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:#4a5060;letter-spacing:.05em;text-transform:uppercase}
+.adslot::after{content:'Werbefläche'}
+.adslot.filled::after{content:none}
+
+/* ---------- Kennzahlen + Sessionliste-Thumbnails ---------- */
+.stile{background:var(--card);border-radius:var(--rs);
+  padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.stile b{font:600 15px/1 var(--mono);color:var(--acc)}
+.stile small{font-size:11px;color:var(--dim)}
+.item .thumb{width:52px;height:38px;flex:none;border-radius:var(--s2);overflow:hidden;
+  background:var(--card2);display:flex;align-items:center;justify-content:center}
+.item .thumb img{width:100%;height:100%;object-fit:cover}
+.item .thumb.nolayout::after{content:'—';color:var(--dim);font-size:12px}
+
+/* ---------- Stoppuhr als eigener Screen ---------- */
+.wtop{background:var(--card);border-radius:var(--r);padding:var(--s3) var(--s4);text-align:center;margin-bottom:var(--s3)}
+.wtrk{font-size:13px;color:var(--dim)}
+.wclock{font:700 64px/1.05 var(--mono);color:var(--acc);letter-spacing:-2px;margin:var(--s1) 0;font-variant-numeric:tabular-nums}
+.wstate{font-size:14px;color:var(--tx);min-height:20px}
+.wbtns{display:grid;gap:var(--s2)}
+.wbtn{display:block;min-height:116px;border-radius:var(--r);border:2px solid var(--line);background:var(--card);
+  color:var(--tx);padding:var(--s3) var(--s3) 10px;text-align:left;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+.wbtn:active{background:var(--card2);transform:scale(.985)}
+.wbtn:disabled{opacity:.5}
+.wbtn.d1{border-color:var(--d1)}
+.wbtn.d2{border-color:var(--d2)}
+.wbtn.d3{border-color:var(--d3)}
+.wbtn .wtop2{display:flex;align-items:baseline;gap:var(--s2)}
+.wbtn .wnm{font-size:19px;font-weight:700;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wbtn .wnow{font:700 28px/1 var(--mono);color:var(--tx);min-width:64px;text-align:right}
+.wbtn.d1 .wnow{color:var(--d1)}.wbtn.d2 .wnow{color:var(--d2)}.wbtn.d3 .wnow{color:var(--d3)}
+.wbtn .wsub{font-size:12px;color:var(--dim);text-align:left;margin-top:2px}
+.wsec{display:grid;gap:3px;margin-top:var(--s2)}
+.wsec .wrow{display:grid;grid-template-columns:44px repeat(4,minmax(0,1fr)) 60px;gap:3px;align-items:center}
+.wsec b{font:600 12px/1.3 var(--mono);padding:3px 0;border-radius:5px;text-align:center;background:var(--card2);overflow:hidden}
+.wsec b.pb{background:#14532d;color:#7be0a5}      /* F1: grün = persönliche Sektorbestzeit (5,66:1) */
+.wsec b.ob{background:#4c1d95;color:#e9d5ff}      /* F1: lila = schnellste überhaupt (8,05:1) */
+.wsec b.lap{background:var(--card3);display:block}
+.wsec .wh{font-size:10px;color:var(--dim);font-weight:600;text-align:center}
+.wsec .wlab{font-size:11px;color:var(--dim);text-align:left}
+.wctl{display:grid;grid-template-columns:1fr;gap:var(--s2);margin-top:var(--s3)}
+.wrun{width:100%;min-height:88px;font-size:26px;font-weight:750;letter-spacing:.04em;border-radius:var(--r);
+  border:0;background:var(--acc);color:var(--on-acc);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrun.stop{background:var(--bad);color:#fff}
+.wrun:active{transform:scale(.99)}
+.wreset{width:100%;min-height:56px;font-size:16px;font-weight:600;border-radius:var(--r);
+  border:1px solid var(--line);background:transparent;color:var(--tx)}
+.wreset:active{background:var(--card2)}
+.wlast{font:600 13px/1.5 var(--mono);color:var(--tx);background:var(--card);border-radius:var(--rs);
+  padding:10px var(--s3);margin:var(--s3) 0}
+
+/* ---------- Kart-Skizze (Draufsicht), bewusst neutral ---------- */
+.ksk{margin:var(--s3) 0 var(--s2)}
+.kartsvg{display:block;width:100%;max-width:440px;margin:0 auto;height:auto}
+.kartsvg .kl path,.kartsvg .kl line,.kartsvg .kl rect,.kartsvg .kl circle{fill:none;stroke:var(--sk);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kartsvg .kw{fill:var(--card2);stroke:var(--sk2);stroke-width:2;cursor:pointer}
+.kartsvg .kw:active{stroke:var(--acc)}
+.kartsvg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.kartsvg .kv{fill:var(--tx);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.kartsvg .kl2{fill:var(--dim);font-size:15px}
+.kartsvg .kd line{stroke:var(--sk2);stroke-width:1.5}
+.kartsvg .kd{cursor:pointer}
+.kartsvg .kdbg{fill:var(--card2)}
+.kask{background:var(--card2);border-radius:var(--rs);padding:var(--s3) var(--s4) var(--s1)}
+.kask b{font-size:15px}
+
+.kartsvg .khit{fill:transparent;cursor:pointer;outline:none}
+.kartsvg .khit:focus-visible{stroke:var(--acc);stroke-width:2}
+.kartsvg .kwg:active .kw,.kartsvg .kd:active .kdbg{stroke:var(--acc);stroke-width:2}
+.kartsvg .ksp{fill:none;stroke:var(--sk2);stroke-width:2;stroke-dasharray:3 3}
+.ksktip{text-align:center;margin-top:0}
+.kartsvg .ksn{fill:var(--skn);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.kartsvg .kl3{fill:var(--dim);font-size:13px}
+.kartsvg .kv16{font-size:18px}
+/* v6-Skizze ist breiter (508 statt 420 Einheiten): Schrift entsprechend größer, damit sie auf dem Handy gleich groß bleibt */
+.kartsvg.k6 .kv{font-size:21px}.kartsvg.k6 .kl2{font-size:18px}.kartsvg.k6 .ksn{font-size:16px}.kartsvg.k6 .kl3{font-size:16px}.kartsvg.k6 .kv16{font-size:19px}
+.kartsvg .kchip{fill:var(--card2);stroke:var(--line);stroke-width:1.5}
+.kartsvg .kacc{fill:var(--acc);stroke:none}
+.kartsvg .kaccl{stroke:var(--acc);fill:none;stroke-linecap:round}
+.kartsvg .kb2{stroke-width:2}.kartsvg .kb3{stroke-width:2.5}
+.kartsvg .kchain{stroke-width:1;stroke-dasharray:2 2}
+.kartsvg .kghost{fill:none;stroke:var(--acc);stroke-width:1.5;stroke-dasharray:3 3}
+.kartsvg .kref{stroke:var(--sk2);stroke-width:1;stroke-dasharray:3 4;fill:none}
+.kartsvg .ktoe{stroke:var(--skn);stroke-width:2;fill:none}
+.kartsvg .kpod{fill:var(--card2);stroke:var(--sk2);stroke-width:2;stroke-linejoin:round}
+.kartsvg .kbr{fill:var(--sk2);stroke:none}
+.kartsvg .klead{stroke:var(--sk2);stroke-width:1;stroke-dasharray:2 3;fill:none}
+.kamp{fill:none;stroke:var(--sk2);stroke-width:1}
+.kamp.a1{fill:var(--bad-tx)}.kamp.a2{fill:var(--d3)}.kamp.a3{fill:var(--ok)}
+/* Reifenzustand-Regler im Eingabeblatt: Knopf 44 px, Stufen antippbar */
+.tyrehead{display:flex;align-items:center;justify-content:space-between;margin:var(--s2) 0 var(--s3)}
+.tyreval{font-size:22px}
+.tyrebars{display:flex;gap:5px}
+.tyrebars i{display:block;width:16px;height:24px;border-radius:3px;border:1px solid var(--sk2)}
+.tyrebars i.a1{background:var(--bad-tx)}.tyrebars i.a2{background:var(--d3)}.tyrebars i.a3{background:var(--ok)}
+input.tyrerng{-webkit-appearance:none;appearance:none;width:100%;height:56px;margin:0;padding:0;border:0;background:transparent}
+input.tyrerng::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--bad-tx),var(--d3) 50%,var(--ok))}
+input.tyrerng::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;border-radius:50%;background:var(--tx);border:3px solid var(--acc);margin-top:-17px}
+input.tyrerng.empty::-webkit-slider-thumb{opacity:.4}
+input.tyrerng:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tyreticks{display:flex;justify-content:space-between;margin:0 -2px}
+.tyretick:first-child{text-align:left}.tyretick:last-child{text-align:right}
+.tyretick{flex:1;text-align:center;min-width:48px;min-height:44px;background:none;border:0;color:var(--dim);font-size:13px;padding:0 4px}
+
+/* ---------- Eingabeblatt (unten einfahrend) ---------- */
+body.noscroll{overflow:hidden}
+.sheet{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end}
+.shbg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.shpanel{position:relative;background:var(--card);border-radius:20px 20px 0 0;max-height:85vh;overflow:auto;
+  padding:var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom));animation:shup .2s ease}
+@keyframes shup{from{transform:translateY(24px)}to{transform:none}}
+.shhead{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s3)}
+.shhead b{font-size:17px}
+.shhead small{color:var(--dim);font-size:13px}
+.shrow label,.shlab{display:block;margin-bottom:var(--s3);font-size:13px;color:var(--dim)}
+.shlab>input,.shlab>select{margin-top:var(--s1)}
+.stepper{display:flex;gap:var(--s2);align-items:center;margin-top:var(--s1)}
+.stepper input{flex:1;text-align:center;font:600 20px/1.2 var(--mono)}
+.stp{min-width:56px;min-height:52px;border-radius:var(--rs);border:1px solid var(--line);background:var(--card2);
+  color:var(--tx);font-size:24px;line-height:1}
+.stp:active{background:var(--card3)}
+.stepper input.bad{border:2px solid var(--bad)}
+.sherr{color:var(--bad-tx);font-size:13px;margin:calc(-1 * var(--s2)) 0 var(--s3)}
+.wbtn.flash{animation:flash .35s ease}
+@keyframes flash{from{box-shadow:0 0 0 4px var(--acc)}to{box-shadow:0 0 0 0 transparent}}
+.shfoot{display:flex;gap:var(--s2);margin-top:var(--s2)}
+.shfoot .btn{flex:1;min-height:52px}
+
+/* ---------- Kaltdruck-Rechner ---------- */
+.pcalc{background:var(--card2);border-radius:var(--rs);padding:var(--s3) var(--s4) var(--s1);margin:0 0 var(--s4)}
+.pcalc:empty{display:none}
+.pchead{font-weight:650;margin-bottom:var(--s2)}
+.pcalc input{background:var(--card)}
+.pcalc .btn{background:var(--card);width:100%}
+.pcgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2);margin-bottom:var(--s2)}
+.pccell{background:var(--card);border-radius:10px;padding:8px 6px;text-align:center}
+.pccell small{display:block;color:var(--dim);font-size:12px}
+.pccell b{font:600 18px/1.3 var(--mono)}
+
+/* ---------- Checkliste ---------- */
+.ckitem{border-bottom:1px solid var(--line2);margin:0;min-height:52px}
+.ckitem input{width:22px;height:22px;accent-color:var(--acc)}
+.ckitem.done{color:var(--dim);text-decoration:line-through}
+.sunbtn{font-size:22px;margin-left:auto}
+
+/* ---------- Speicherstand im Kopf (seit v2.7.2, ersetzt den Speichern-Knopf) ---------- */
+.savest{font-size:13px;color:var(--dim);white-space:nowrap;padding:0 var(--s1)}
+.savest.ok{color:var(--ok)}
+.savest.err{color:var(--bad-tx);font-weight:650}
+.savehint{text-align:center;margin-top:var(--s4)}
+/* kleine Handys (320 px): Zurück, Titel, Status, ⋯ und ☀ passen nebeneinander */
+@media (max-width:359px){
+  header{gap:0}
+  header h1{margin-left:var(--s1)}
+  .savest{font-size:12px;padding:0}
+}
+/* Gruppen ohne Zusammenfassung (z. B. Notizen): Pfeil trotzdem rechts */
+.grp>summary:not(:has(em))::after{margin-left:auto}
+
+/* ---------- Dialoge im Eingabeblatt (ersetzen confirm/prompt/alert) ---------- */
+.shtext{margin:0 0 var(--s3);color:var(--dim);line-height:1.5;font-size:15px}
+.shlist{margin:0 0 var(--s3);padding-left:20px;line-height:1.6}
+.btn.dangerfill{background:#c62828;color:#fff;font-weight:650}
+.shpicks{display:flex;flex-direction:column;gap:var(--s2);margin-bottom:var(--s2)}
+.shpick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:56px;
+  padding:var(--s3) var(--s4);background:var(--card2);color:var(--tx);border:0;border-radius:var(--rs);text-align:left;font-size:16px}
+.shpick:active{background:var(--card3)}
+.shpick b{font-weight:600}
+.shpick small{font-size:13px;color:var(--dim)}
+.shpick.danger b{color:var(--bad-tx)}
+
+/* ---------- Stoppuhr als Vollbild: keine untere Leiste ---------- */
+body.watchmode{padding-bottom:calc(var(--s4) + env(safe-area-inset-bottom))}
+body.watchmode #nav{display:none}
+
+/* Bewegung reduzieren respektieren */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+html.sun .wkread .wkcat:not(.Fahrwerk):not(.Motor):not(.Reifen),html.sun .tm .cat:not(.Fahrwerk):not(.Motor):not(.Reifen){color:#fff}
+#sessSrc{grid-column:1/-1}
+/* ---------- Messdaten importierter Sessions (ltdata.js, seit v2.9) ---------- */
+.perf{margin-top:var(--s3)}
+.perf .row3 label{font-size:12px;color:var(--dim)}
+.ltkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:var(--s2);margin-bottom:var(--s3)}
+.ltkpi .kp{background:var(--card2);border-radius:var(--rs);padding:10px 12px}
+.ltkpi .kp b{display:block;font:600 20px/1.2 var(--mono);color:var(--tx)}
+.ltkpi .kp small{color:var(--dim);font-size:12px}
+.ltseg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--s2)}
+.ltseg button{flex:0 0 auto;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:13px}
+.ltseg button.on{background:var(--card3);color:var(--tx);border-color:var(--card3);font-weight:600}
+select.ltlap{width:100%;margin-bottom:var(--s2)}
+.ltchartwrap{position:relative;touch-action:pan-y}
+svg.ltchart{width:100%;height:auto;display:block}
+svg.ltchart .grid{stroke:var(--line2);stroke-width:1}
+svg.ltchart .zero{stroke:var(--line);stroke-width:1}
+svg.ltchart .mark{fill:var(--acc);opacity:.12}
+svg.ltchart .ax{fill:var(--mute);font-size:12px;font-family:var(--mono)}
+svg.ltchart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+svg.ltchart .ln.s1{stroke:var(--acc)}
+svg.ltchart .ln.s2{stroke:var(--sk2);stroke-dasharray:5 4}
+svg.ltchart .cross{stroke:var(--mute);stroke-width:1}
+svg.ltchart .dot{stroke:var(--card);stroke-width:2}
+svg.ltchart .dot.s1{fill:var(--acc)} svg.ltchart .dot.s2{fill:var(--sk2)}
+.lttip{position:absolute;top:6px;background:var(--card3);color:var(--tx);border-radius:8px;padding:6px 8px;font-size:12px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.lttip b{display:block;font-family:var(--mono);margin-bottom:2px}
+.lttip .ttrow,.ltlegend span{display:flex;align-items:center;gap:6px}
+.ltlegend{display:flex;gap:var(--s3);font-size:12px;color:var(--dim);margin:6px 0 var(--s3)}
+i.sw{display:inline-block;width:14px;height:0;border-top:2px solid var(--acc)}
+i.sw.s2{border-top:2px dashed var(--sk2)}
+.lttablewrap{overflow-x:auto;margin-top:var(--s2)}
+table.ltmm td,table.ltmm th{white-space:nowrap;font-variant-numeric:tabular-nums}
+table.ltmm tr.sel td{background:var(--card2)}
+table.ltmm tr[tabindex]{cursor:pointer}
+table.ltmm td{font-size:13px}
+.perfmsg:empty{display:none}
+.perfmsg{color:var(--bad-tx)}
+
+/* =====================================================================
+   v2.12 – kompakter, aufgeräumter Apple-Stil
+   Prinzipien: gruppierte Listen statt einzelner Kästen, Beschriftung links und
+   Wert rechts in einer Zeile, Haarlinien statt Rahmen, große Titel nur auf
+   Hauptseiten, eine Icon-Familie, Textknöpfe statt umrandeter Knöpfe.
+   Bewusst als eigene Schicht am Ende: wer zurück will, entfernt nur diesen Block.
+   ===================================================================== */
+/* :has() erst ab WebView/Chromium 105: ältere WebViews verwerfen nur diese Regeln und zeigen
+   die Felder wie bisher gestapelt – unschädlich. */
+html,body{font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased}
+label.chk{min-height:48px}
+#main{padding:var(--s2) var(--s4) var(--s5)}
+
+/* Linien-Icons (index.html) */
+svg.ic{width:24px;height:24px;display:block;flex:none}
+
+/* ---------- Kopf: großer Titel auf Hauptseiten, kompakt auf Unterseiten ---------- */
+header{border-bottom:0;min-height:52px;padding-bottom:0}
+header h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-left:var(--s2)}
+body.subview header{border-bottom:.5px solid var(--sep)}
+body.subview header h1{font-size:17px;font-weight:600;letter-spacing:-.01em;margin-left:0}
+.icon{font-size:26px;color:var(--acc)}
+#backBtn{font-size:34px;margin-left:-6px}
+.sunbtn{font-size:20px;color:var(--tx)}
+#setBtn{margin-left:auto;color:var(--tx)}
+#setBtn+.sunbtn{margin-left:0}
+#headAction{color:var(--acc)}
+@media (max-width:359px){ header h1{font-size:26px} }
+
+/* ---------- Karten = gruppierte Listen ---------- */
+.card{border-radius:var(--r);padding:var(--s2) var(--s4);margin-bottom:var(--s4)}
+.card h3,.cardtitle{margin:var(--s3) 0 var(--s1);font-size:13px;font-weight:600;color:var(--mute);
+  text-transform:uppercase;letter-spacing:.04em}
+.hint{font-size:13px;color:var(--dim);margin:var(--s2) 0;line-height:1.45}
+
+/* Eingaben: Beschriftung links, Wert rechts – eine Zeile statt zwei (spart ~40 % Höhe).
+   Gilt für Felder in Karten und aufklappbaren Gruppen; Textbereiche bleiben untereinander. */
+.card>label:not(.chk):not(.btn):not(:has(textarea)),
+.fw>label:not(:has(textarea)){
+  display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
+  margin:0;min-height:56px;font-size:16px;color:var(--tx);border-bottom:.5px solid var(--sep)}
+.card>label:not(.chk):not(.btn):not(:has(textarea))>input,
+.card>label:not(.chk):not(.btn):not(:has(textarea))>select,
+.fw>label:not(:has(textarea))>input,.fw>label:not(:has(textarea))>select{
+  flex:0 0 40%;width:40%;min-width:110px;margin:0;min-height:48px;padding:8px 10px;text-align:right;
+  background:var(--card2);border-radius:8px;font-size:16px}
+.card>label:not(.chk):not(.btn):not(:has(textarea))>select,.fw>label:not(:has(textarea))>select{text-align:left;text-align-last:right}
+.card>label:last-child,.fw:last-child>label{border-bottom:0}
+/* Stern rückt in die Zeile */
+.fw{align-items:center;border-bottom:.5px solid var(--sep)}
+.fw>label{border-bottom:0 !important}
+.fw .star{margin-top:0;min-height:48px;min-width:48px;font-size:20px}
+.fw .quad{flex:1;padding:var(--s2) 0}
+/* zweispaltige Zeilen (Datum | Zeit) bleiben gestapelt, aber kompakter */
+.row2>label,.row3>label{font-size:13px;color:var(--mute);margin-bottom:var(--s2)}
+.row2 input,.row2 select,.row3 input,.row3 select{min-height:48px;padding:10px 12px}
+textarea{min-height:88px}
+
+/* ---------- Aufklappbare Gruppen ---------- */
+.grp{border-radius:var(--r);margin-bottom:var(--s3)}
+.grp>summary{min-height:52px;padding:var(--s3) var(--s4);font-size:16px}
+.grp>summary span{font-size:17px}
+.grpbody{border-top:.5px solid var(--sep);padding:0 var(--s4) var(--s3)}
+.grpbody>.hint:first-child{margin-top:var(--s3)}
+
+/* ---------- Knöpfe: gefüllt nur für die Hauptaktion, sonst ruhig ---------- */
+.btn{border-radius:var(--rs);font-size:16px;font-weight:500}
+.btn.primary{font-weight:600}
+.btn.ghost{background:var(--card2);border-color:transparent;color:var(--acc)}
+/* Sonne: Akzent #c24e00 auf Weiß = 4,79:1 (auf --card2 nur 4,07:1) */
+html.sun .btn.ghost{background:var(--card);border-color:var(--line2)}
+html.sun .fbbtn{border-color:transparent}
+.btn.danger{color:var(--bad-tx)}
+.btnrow{gap:var(--s2);margin:var(--s3) 0 var(--s2)}
+.fbbtn{background:none !important;color:var(--mute) !important;display:flex;align-items:center;justify-content:center;gap:var(--s2);font-size:15px}
+.fbbtn svg.ic{width:20px;height:20px}
+
+/* ---------- Listen (Sessions, Strecken, Wiki): eine Gruppe mit Haarlinien ---------- */
+.list{gap:0;background:var(--card);border-radius:var(--r);overflow:hidden}
+.list:empty{display:none}
+.item{background:transparent;border-radius:0;min-height:60px;padding:var(--s2) var(--s4);position:relative}
+.item+.item::before{content:'';position:absolute;top:0;right:0;left:var(--s4);border-top:.5px solid var(--sep)}
+.item:has(.thumb)+.item::before{left:calc(var(--s4) + 52px + var(--s3))}
+.item::after{content:'›';color:var(--mute);font-size:22px;line-height:1;margin-left:var(--s1)}
+.item .t{font-size:16px;font-weight:600}
+.item .s{font-size:13px;color:var(--mute)}
+.item .thumb{border-radius:6px}
+.list>.empty{background:var(--bg)}
+.toolbar input[type=search]{min-height:48px;padding:8px 12px;border-radius:var(--rs);background:var(--card2)}
+.toolbar select{min-height:48px;padding:8px 12px}
+.fab{width:56px;height:56px;border-radius:28px;font-size:28px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+
+/* ---------- Start ---------- */
+.startwrap{gap:var(--s3);padding-top:0}
+.starthero{display:flex;align-items:center;gap:var(--s3);padding:var(--s1) 0 var(--s2)}
+.startlogo{width:56px;border-radius:13px;margin:0;align-self:auto}
+.startlast{text-align:left;font-size:15px;color:var(--dim);min-height:0;flex:1}
+.bigbtn{grid-template-columns:28px 1fr auto;gap:0 var(--s3);min-height:60px;padding:var(--s3) var(--s4);border-radius:var(--r)}
+.bigbtn>svg.ic,.bigbtn>span{grid-row:1/3;color:var(--acc);font-size:22px;width:26px;height:26px}
+.bigbtn b{font-size:16px;font-weight:600}
+.bigbtn small{font-size:13px;color:var(--mute)}
+.bigbtn.primary{min-height:64px}
+.bigbtn.primary>svg.ic{color:var(--on-acc)}
+/* Untertitel auf Orange: dunkel #3a1c00 = 5,43:1, Sonne #fff = 4,79:1 */
+.bigbtn.primary small{color:#3a1c00}
+html.sun .bigbtn.primary small{color:#fff}
+.bigbtn.resume{border:0}
+.bigbtn:not(.primary)::after{content:'›';grid-row:1/3;grid-column:3;color:var(--mute);font-size:22px}
+.stgroup{display:flex;flex-direction:column;background:var(--card);border-radius:var(--r);overflow:hidden}
+.stgroup .bigbtn{border-radius:0;background:transparent;position:relative}
+.stgroup .bigbtn+.bigbtn::before{content:'';position:absolute;top:0;right:0;left:calc(var(--s4) + 28px + var(--s3));border-top:.5px solid var(--sep)}
+.stgroup .bigbtn:active{background:var(--card2)}
+.startstats{margin:0;gap:var(--s2)}
+.startstats div,.stile{background:var(--card);border-radius:var(--r);padding:10px var(--s2)}
+.stile b{font-size:17px;color:var(--tx)}
+.stile small{color:var(--mute)}
+
+/* ---------- Untere Leiste: 5 Ziele, Linien-Icons, kein Pillen-Hintergrund ---------- */
+#nav{grid-template-columns:repeat(5,1fr);padding:4px 0 calc(4px + env(safe-area-inset-bottom));
+  border-top:.5px solid var(--sep)}
+#nav button{font-size:11px;font-weight:500;color:var(--mute);min-height:52px;gap:2px}
+#nav button span{width:auto;height:26px;background:none !important;display:flex;align-items:center;justify-content:center}
+#nav button.active{color:var(--acc)}
+#nav button.active span{color:var(--acc)}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+
+/* ---------- Segmentierte Umschalter (Abstimmung, Messdaten) ---------- */
+.tabs{background:var(--card2);padding:2px;border-radius:9px;gap:2px}
+.tabs .btn{min-height:48px;border-radius:7px;font-size:14px;font-weight:500}
+.tabs .btn.primary{background:var(--card3);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+html.sun .tabs .btn.primary{background:#fff}
+.tabs .btn.ghost{background:transparent;color:var(--tx)}
+
+/* ---------- Kleinigkeiten ---------- */
+.density{background:var(--card2);font-size:14px}
+.empty{color:var(--mute);padding:40px 16px}
+#toast{border-radius:14px;background:rgba(11,26,44,.97)}   /* acc darauf 5,6:1 */
+.shpanel{border-radius:14px 14px 0 0}
+.shpick{border-radius:var(--rs)}
+.wtop{padding:var(--s2) var(--s4)}
+.wclock{font-size:60px}
+/* Titel und Unterzeile immer in Spalte 2, Chevron in Spalte 3 */
+.bigbtn>b,.bigbtn>small{grid-column:2;text-align:left}
+.bigbtn>small{grid-row:2}
+.bigbtn>b{grid-row:1}
+#setBtn svg.ic{width:23px;height:23px}
+.fw>label,.card>label{font-size:15px}
+/* Zeilen mit eigenem Pfeil bekommen keinen zweiten */
+.item:has(>.b.chev)::after{content:none}
+.item>.b.chev{color:var(--mute);font-size:22px;font-family:inherit}
+/* Auswahllisten mit langen Einträgen (Session A/B, Strecke) brauchen mehr Platz */
+.card>label:not(.chk):not(.btn):not(:has(textarea))>select{flex-basis:62%;width:62%}
+@media (max-width:359px){
+  .fw>label,.card>label{font-size:14px}
+  .fw>label:not(:has(textarea))>input,.fw>label:not(:has(textarea))>select{min-width:92px}
+  .btnrow .btn{font-size:15px}
+}
+
+/* v2.13 Zeitverlust im Streckenlayout */
+.ltmapbox{margin-top:var(--s3);padding-top:var(--s3);border-top:.5px solid var(--sep)}
+.ltmaphead{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:var(--s2)}
+svg.ltmap{width:100%;height:auto;display:block}
+svg.ltmap path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+svg.ltmap .base{stroke:var(--card3);stroke-width:14}
+svg.ltmap .sec.loss{stroke:var(--bad)}
+svg.ltmap .sec.gain{stroke:var(--gain)}
+svg.ltmap .sec.even{stroke:var(--mute)}
+svg.ltmap .badge circle{fill:var(--card);stroke:var(--line);stroke-width:1}
+svg.ltmap .badge text{fill:var(--tx);font-size:11px;font-weight:700}
+svg.ltmap .sf{fill:var(--acc);stroke:var(--card);stroke-width:2}
+svg.ltmap .sft{fill:var(--acc);font-size:11px;font-weight:700}
+svg.ltmap .dir{fill:var(--tx);stroke:none}
+.ltsecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px;margin-top:var(--s2)}
+.ltsec{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:8px;padding:6px;font:600 12px/1.2 var(--mono);white-space:nowrap;border-left:4px solid var(--mute)}
+.ltsec b{font-family:inherit;color:var(--mute);font-weight:600}
+.ltsec.loss{border-left-color:var(--bad)} .ltsec.loss span{color:var(--bad-tx)}
+.ltsec.gain{border-left-color:var(--gain)} .ltsec.gain span{color:var(--gain)}
+
+/* v2.14 Idealrunde */
+.ltideal{margin-top:var(--s3);padding:var(--s3);background:var(--card2);border-radius:var(--rs)}
+.ltidealhead{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2)}
+.ltidealhead span{font-weight:600}
+.ltidealhead b{font:700 20px/1.2 var(--mono);color:var(--tx)}   /* nicht grün: grün heißt „erreichte Bestzeit“ */
+.ltideal .ltsec{background:var(--card)}
+
+/* v2.15 F1-Lila in Listen */
+.ltsec.best{border-left-color:var(--purple)}
+
+/* v2.15 Lange Beschreibungen zugeklappt: zwei Zeilen, Antippen zeigt alles */
+.hint.clamp{position:relative;cursor:pointer;padding-right:26px;min-height:24px}
+.hint.clamp:not(.open){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hint.clamp::after{content:'';position:absolute;right:4px;top:4px;width:8px;height:8px;
+  border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(45deg);transition:transform .15s}
+.hint.clamp.open::after{transform:rotate(-135deg);top:9px}
+.hint.clamp:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.hint.clamp::after{transition:none}}
+
+/* ---------- Länder-Chips und Gruppen der Streckenliste (v2.16) ---------- */
+.chips{display:flex;gap:var(--s2);overflow-x:auto;margin-top:var(--s2);padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips[hidden]{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 16px;border-radius:24px;
+  background:var(--card2);color:var(--tx);border:1px solid transparent;font:500 15px/1 system-ui,sans-serif;white-space:nowrap}
+.chip small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.chip.on{background:var(--acc);color:var(--on-acc);font-weight:650}
+.chip.on small{color:var(--on-acc)}
+.listhead{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:var(--s3) var(--s4) var(--s2)}
+.listhead:first-child{margin-top:0}
+#trackList>.list+.listhead{margin-top:var(--s4)}
+
+/* ---------- Best of je Strecke (v2.16, bestof.js) ----------
+   Zwei Kacheln Trocken/Nass, Bestzeit in Lila (F1-Logik: Lila = schnellste Zeit). */
+#t_best[hidden]{display:none}
+.bohead h3{margin:0 0 var(--s2)}
+.botiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s3)}
+.botile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:88px;padding:var(--s3);
+  border-radius:var(--rs);background:var(--card2);border:2px solid transparent;color:var(--tx);text-align:left}
+.botile.on{border-color:var(--dim)}
+.botile .bolab{font-size:13px;color:var(--dim);font-weight:600}
+.botile .botime{font:700 24px/1.2 var(--mono);color:var(--purple);font-variant-numeric:tabular-nums}
+.botile.none .botime{color:var(--mute)}
+.botile .bosub{font-size:12px;color:var(--mute)}
+.bodetail{margin-top:var(--s3)}
+.bometa{font-size:14px;color:var(--dim);margin-bottom:2px}
+.bokv{display:flex;flex-direction:column}
+.borow{display:flex;justify-content:space-between;gap:var(--s3);padding:10px 0;border-bottom:1px solid var(--sep);font-size:14px}
+.borow span{color:var(--dim)}
+.borow b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.bomore{margin-top:var(--s2)}
+.bomore>summary{min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--acc);cursor:pointer;list-style:none}
+.bomore>summary::-webkit-details-marker{display:none}
+.bogrp{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-top:var(--s3)}
+.bodelta{display:flex;justify-content:space-between;gap:var(--s3);margin-top:var(--s2);padding:10px var(--s3);border-radius:var(--rs);background:var(--card2);font-size:14px;color:var(--dim)}
+.bodelta b{font:600 15px/1.3 var(--mono);color:var(--tx)}
+.boquad{display:grid;grid-template-columns:auto auto;gap:2px var(--s3);text-align:right}
+.boquad small{font-size:11px;color:var(--mute);margin-right:4px}
+.boquad b{font:600 14px/1.3 var(--mono)}
+.boact{display:block;width:100%;margin-top:var(--s4)}
+.btn.bosec{display:block;width:100%;margin-top:var(--s2);color:var(--tx)}
+.datagrp{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:var(--s4) 0 var(--s1)}
+
+/* ---------- Strecke üben (Spiel, spiel.js) ----------
+   Vollbild unter der Kopfzeile, Grün = Gras, HUD ohne Touch (Finger gehen ans Spielfeld). */
+#t_game[hidden]{display:none}
+#t_game{margin:0 0 var(--s4)}
+.sptile{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:72px;padding:var(--s3) var(--s4);
+  border-radius:var(--r);border:0;background:var(--card);color:var(--tx);text-align:left}
+.sptile:active{background:var(--card2)}
+.sptile .spflag{width:28px;height:28px;color:var(--acc);flex:none}
+.sptile .sptx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sptile .sptx b{font-size:17px;font-weight:650}
+.sptile .sptx span{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.sptile .spchev{font-size:26px;color:var(--mute)}
+body.spielmode{overflow:hidden}
+.spwrap{position:fixed;left:0;right:0;bottom:0;top:56px;background:#2f7d3b;overflow:hidden}
+.spcv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.sphud{position:absolute;left:10px;top:10px;right:118px;pointer-events:none;color:#fff}
+.sphud[hidden]{display:none}
+.sptop{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap}
+.splap{font-size:14px;font-weight:700;background:rgba(11,26,44,.78);padding:4px 8px;border-radius:8px}
+.sptime{font:700 34px/1 var(--mono);font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.spdelta{font:700 16px/1 var(--mono);padding:3px 6px;border-radius:6px}
+.spdelta:empty{display:none}
+.spdelta.ahead{background:#14532d;color:#7be0a5}
+.spdelta.behind{background:#5c1a14;color:#ffb4a8}
+.spspeed{font:600 13px/1.4 var(--mono);opacity:.9;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.sphud .wsec{background:rgba(11,26,44,.72);padding:4px;border-radius:8px;margin-top:6px}
+.sphud .wh,.sphud .wlab{color:#cfd8e3}   /* auf der dunklen Fläche, auch im Sonnenmodus */
+.spsec{--sl:26px;--sr:64px}   /* Randspalten der Sektortabelle: während der Fahrt / im Ziel */
+.spsec.end{--sl:44px;--sr:72px}
+@media (max-width:383px){.spsec.end.many{--sl:26px;--sr:62px}}   /* fünf Sektoren („12,345“) brauchen den Platz */
+@media (max-width:359px){.spsec.end{--sl:26px;--sr:62px}.spsec.many b{font-size:10px}}
+.wsec b.cut{background:var(--card2);color:var(--mute);font-family:inherit}
+.spflash{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);pointer-events:none;
+  background:rgba(11,26,44,.85);color:#fff;font-size:24px;font-weight:750;padding:12px 22px;border-radius:16px;text-align:center;max-width:86%}
+.spflash[hidden]{display:none}
+/* Bedienfelder unten: Breiten wie WHEEL/PED in spiel.js; reine Anzeige, Finger gehen ans Spielfeld */
+.spctl{position:absolute;left:0;right:0;bottom:0;height:calc(132px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);
+  display:grid;grid-template-columns:46fr 25fr 29fr;pointer-events:none;color:#fff;font-weight:700;font-size:16px;user-select:none;-webkit-user-select:none}
+.spctl[hidden]{display:none}
+.spwheel,.spped{margin:6px;border-radius:20px;background:rgba(11,26,44,.6);border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center}
+.spwheel{position:relative;justify-content:space-between;padding:0 14px;font-size:44px;line-height:1}
+.spwheel i{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;opacity:.9}
+.spped.brk.on{background:#c62f22;border-color:#fff}
+.spped.gas.on{background:#1f8a4c;border-color:#fff}
+.spctl.tilt{grid-template-columns:1fr 1fr}
+.spctl.tilt .spwheel{position:absolute;left:25%;right:25%;top:-40px;height:26px;margin:0;padding:0 10px;font-size:20px;border-width:1px}
+.spctl.tilt .spwheel i{width:18px;height:18px;margin:-9px 0 0 -9px}
+.spsnd{position:absolute;right:10px;top:116px;width:52px;height:52px;border:0;border-radius:14px;
+  background:rgba(11,26,44,.72);color:#fff;display:flex;align-items:center;justify-content:center;touch-action:none}
+.spsnd[hidden]{display:none}
+.spsnd .ic{width:26px;height:26px}
+.spsnd[aria-pressed="false"]{color:var(--bad-tx)}
+.sppanel{position:absolute;left:0;right:0;bottom:0;max-height:72%;overflow-y:auto;background:var(--bg);
+  border-radius:20px 20px 0 0;padding:var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom));
+  box-shadow:0 -6px 24px rgba(0,0,0,.35)}
+.sppanel[hidden]{display:none}
+.sptitle{margin:0 0 var(--s2);font-size:22px}
+.spbest{display:flex;flex-direction:column;gap:2px;margin-bottom:var(--s3);color:var(--dim);font-size:14px}
+.spbest b{font:700 28px/1.2 var(--mono);color:var(--purple);font-variant-numeric:tabular-nums}
+.spbest small{font-size:13px;color:var(--mute)}
+.spseg{display:flex;gap:var(--s2);margin:var(--s3) 0 var(--s1)}
+.spseg .chip{flex:1;justify-content:center}
+.spgo{width:100%;min-height:64px;font-size:20px;margin-top:var(--s3)}
+/* „Los geht's“ bleibt beim Blättern unten sichtbar, über der Navigationsleiste des Handys */
+#sp_start .spgo{position:sticky;bottom:calc(env(safe-area-inset-bottom) - var(--s2));z-index:1;box-shadow:0 0 0 var(--s2) var(--bg)}
+.sppanel .btn.ghost{width:100%;margin-top:var(--s2)}
+.sptotal{font:700 40px/1.1 var(--mono);font-variant-numeric:tabular-nums;color:var(--tx)}
+.sppanel .wsec{margin:var(--s3) 0}
+.sppanel .osmcredit{margin:var(--s3) 0 0;text-align:center}
+.spsec b.lap.pb{background:#14532d;color:#7be0a5}
+.spsec b.lap.ob{background:#4c1d95;color:#e9d5ff}
+.sppanel .spdel{color:var(--mute);font-size:14px;min-height:48px}
+.sppanel .btn[hidden]{display:none}
+/* Bedienung in den Einstellungen (seit v2.16) */
+.howtohead{margin-bottom:var(--s2)}
+.howto .grpbody{padding-top:var(--s3);font-size:15px;line-height:1.55}
+.howto p{margin:0 0 var(--s2)}
+.howto ul{margin:0;padding-left:20px}
+.howto li{margin-bottom:6px}
+#t_split .btnrow{flex-wrap:wrap}#t_split .btnrow span{flex:1 1 100%}#t_split .btnrow .btn{flex:1}
+#t_split .altimg{align-items:center}#t_split .altimg img{width:96px;height:72px;object-fit:contain;border-radius:var(--r);background:#f2f3f5}
+
+/* Cloud und Bestenliste (cloud.js) */
+.clstatus{color:var(--tx);margin-bottom:var(--s2)}
+.btn.cldanger{color:var(--bad-tx)}
+label.clpick{font-weight:600;margin:var(--s2) 0 0}
+.clpick+.shtext{margin:0}
+label.chk[hidden],label.chk input[hidden]{display:none}
+/* Alter und Knöpfe immer sichtbar, der Text darüber scrollt */
+.clbar{position:sticky;bottom:calc(-1 * (var(--s4) + env(safe-area-inset-bottom)));background:var(--card);border-top:1px solid var(--line);padding:0 0 calc(var(--s2) + env(safe-area-inset-bottom));margin:var(--s2) 0 calc(-1 * (var(--s4) + env(safe-area-inset-bottom)))}
+.clbar label.chk{margin:0}
+.clscope{margin:var(--s2) 0 0;font-size:13px;line-height:1.35;color:var(--tx)}
+.clscope[hidden]{display:none}
+.clall:not(.pick) label.clpick{min-height:0;margin-top:var(--s2)}
+.clall:not(.pick) label.clpick:first-child{margin-top:0}
+.clall .clpick+.shtext{line-height:1.4}
+.clbar .shfoot{margin-top:0}
+.clbar .btn:disabled{background:var(--line);color:var(--dim);border-color:transparent}
+.cllink{display:block;width:100%;min-height:48px;background:none;border:0;color:var(--tx);font:inherit;font-size:15px;text-decoration:underline;cursor:pointer}
+.extlink{display:flex;align-items:center;justify-content:center;min-height:48px;color:var(--tx);font-size:15px;text-align:center;text-decoration:underline}
+.clmore{margin:0 0 var(--s2)}
+.clmore>summary{display:flex;align-items:center;min-height:48px;color:var(--tx);text-decoration:underline;cursor:pointer}
+.clmore>summary::after{content:'▾';margin-left:var(--s1,4px);display:inline-block}
+.clmore[open]>summary::after{transform:rotate(180deg)}
+.clboard{margin:0 0 var(--s3);padding:var(--s3);border-radius:var(--r);background:var(--card)}
+.clboard[hidden]{display:none}
+.clbhead{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);margin-bottom:var(--s2)}
+.clbhead b{font-size:15px}
+.clbhead small{color:var(--mute);font-size:13px}
+.clblist{list-style:none;margin:0;padding:0}
+.clblist li{display:flex;align-items:center;gap:var(--s2);min-height:36px;border-top:1px solid var(--line)}
+.clblist li:first-child{border-top:0}
+.clblist li.me{color:var(--acc);font-weight:650}
+.clbpos{width:24px;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.clbnick{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clbtime{font:600 15px var(--mono);font-variant-numeric:tabular-nums}
+.clbrep{flex:none;min-width:64px;min-height:48px;padding:0;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;text-align:right;text-decoration:underline}
+span.clbrep{min-height:0}
+.clboard.off{background:none;padding:0;color:var(--mute);font-size:13px}
+
+/* ---------- Testtag und Turns (seit 2.17) ---------- */
+.turnbar{display:flex;gap:var(--s2);margin-bottom:var(--s3)}
+.tchip{flex:1;min-height:48px;border:0;border-radius:var(--r);background:var(--card);color:var(--dim);font-size:15px;font-weight:600}
+.tchip.on{flex:1.6;border:2px solid var(--acc);background:var(--card3);color:var(--tx);font-weight:700}
+.tchip small{display:block;font:500 13px/1.2 var(--mono);color:var(--dim);margin-top:2px}
+.tchip.top small{color:var(--purple);font-weight:700}
+.tchip.top:not(.on){box-shadow:inset 0 -3px 0 var(--purple)}
+.tchip.add{flex:0 0 48px;color:var(--mute);font-size:22px;font-weight:400}
+.sechead{margin:var(--s5) 0 var(--s3)}
+.sechead h3{margin:0 0 var(--s2);font-size:20px;font-weight:700}
+.segtog{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:var(--r);padding:3px;margin-bottom:var(--s2)}
+.segtog button{min-height:48px;border:0;border-radius:var(--rs);background:transparent;color:var(--dim);font-size:15px;font-weight:500}
+.segtog button[aria-pressed="true"]{background:var(--card3);color:var(--tx);font-weight:650}
+.fw.chg{position:relative}
+.fw.chg::after{content:'';position:absolute;left:-10px;top:26px;width:6px;height:6px;border-radius:3px;background:var(--acc)}
+.grp.chg>summary em::before{content:'● ';color:var(--acc)}
+#blick_sum{color:var(--acc)}
+.chglist{font-size:13px;color:var(--dim);margin-top:var(--s2)}
+.chglist b{color:var(--acc);font-weight:600}
+#view-session{padding-bottom:96px}
+.turnend{position:fixed;left:0;right:0;bottom:calc(69px + env(safe-area-inset-bottom));z-index:15;
+  padding:var(--s2) var(--s4);background:var(--bg);border-top:1px solid var(--line2)}
+.turnend button{width:100%;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:16px}
+.turnend b{font-size:17px;font-weight:750}
+.turnend small{font-size:12px;font-weight:600;opacity:.85}
+html.sun .turnend small{opacity:1}   /* Weiß auf #c24e00: 4,8:1 */
+.daycard{background:var(--card);border-radius:var(--r);margin-bottom:var(--s2);overflow:hidden}
+.dayhd{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s3) var(--s4)}
+.dayhd .m{flex:1;min-width:0}
+.dayhd .thumb{width:52px;height:38px;flex:none;border-radius:6px;overflow:hidden;background:var(--card2);display:flex;align-items:center;justify-content:center}
+.dayhd .thumb img{width:100%;height:100%;object-fit:cover}
+.dayhd .thumb.nolayout::after{content:'—';color:var(--dim);font-size:12px}
+.daycard .t{font-weight:600}
+.daycard .s{font-size:13px;color:var(--dim);margin-top:2px}
+.dayhd .b{text-align:right}
+.dayhd .b b{display:block;font:600 15px/1.3 var(--mono);color:var(--purple)}
+.dayhd .b small{font-size:11px;color:var(--dim)}
+.list .daycard{border-radius:0;margin:0;background:transparent}
+.list>*+.daycard{border-top:.5px solid var(--sep)}
+/* Verweis im Eingabeblatt (Sniper-Bild, Kaltdruck-Rechner), seit 2.17 */
+.shlink{display:block;width:100%;min-height:56px;margin-top:var(--s2);padding:10px 14px;border:0;border-radius:var(--rs);background:var(--card2);color:var(--tx);text-align:left;font:inherit}
+.shlink b{display:block;color:var(--acc);font-weight:650}
+.shlink small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+
+/* Fehltipps (unter der Mindestrundenzeit): grau, zählen nicht */
+table.lt td.bad{color:var(--mute)}
+table.lt td.bad .v{text-decoration:line-through}
+table.lt td.bad small{display:block;font-size:11px;line-height:1.2;color:var(--dim)}
+#lapStats .stats{margin-top:var(--s2)}
+
+/* ---------- Ergonomie-Audit 22.12.2026 ---------- */
+body.sessview #toast{top:calc(124px + env(safe-area-inset-top))}   /* nicht über der Turn-Leiste */
+body.kbopen .turnend, body.kbopen #nav{display:none}                  /* offene Tastatur: Feld bleibt sichtbar */
+body.kbopen{padding-bottom:var(--s4)}
+.shpick.primary{border:2px solid var(--acc)}
+.shpick.primary b{color:var(--tx)}
+.drvname{flex:1;min-height:48px;text-align:left;padding:0 var(--s3);border:0;border-radius:var(--r);background:var(--card2);color:var(--tx);font-size:16px}
+.drvname.empty{color:var(--acc);font-weight:600}
+.wturn{width:100%;margin-top:var(--s2)}
+.dayhd{cursor:pointer}
+.dayhd .chev{color:var(--mute);font-size:22px;line-height:1;align-self:center}
+.dayhd:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.dayturn .dth{display:flex;justify-content:space-between;width:100%;gap:var(--s2)}
+.dayturn .dtb{font:600 15px/1.3 var(--mono);color:var(--tx)}
+.dayturn .dtb.top{color:var(--purple,#c77dff)}
+#x_bases .x{min-width:48px;min-height:48px}
+details.tg>summary{display:flex;justify-content:space-between;align-items:center}
+details.tg>summary::after{content:'›';color:var(--mute);font-size:22px;line-height:1;transition:transform .18s}
+details.tg[open]>summary::after{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){details.tg>summary::after{transition:none}}
+.dayturn.hit{border-left:3px solid var(--acc)}
+/* Streckenbestzeit und bester Turn (22.12.2026): lila wie die Bestzeit in der Formel 1 */
+.tbstar{color:var(--purple);margin-right:4px;font-family:system-ui,sans-serif}
+.dayturn.top{background:var(--purple-bg);border:2px solid var(--purple)}
+.dayturn.top b,.dayturn.top .dtb{color:var(--purple-tx)}
+.dayturn.top small{color:var(--purple-tx);opacity:.9}
+.item .b.tb{color:var(--purple);text-align:right}
+.item .b.tb small{display:block;font:400 11px/1.2 system-ui,sans-serif;color:var(--dim);margin-top:2px}
+.dayturn.top.hit{border-left:4px solid var(--acc)}   /* Suchtreffer bleibt erkennbar */
+
+/* Startseite: ruhiger Hinweis auf die Cloud, Akzent bleibt bei „Neue Session“ (24.12.2026) */
+.stcloud{display:grid;grid-template-columns:1fr 48px;align-items:start;background:var(--card);border-radius:var(--r);padding:0 0 var(--s4) var(--s4)}
+.stcloud[hidden]{display:none}
+.stcloud b{font-size:16px;font-weight:600;line-height:1.3;padding-top:14px}
+.stcloud p{grid-column:1/3;margin:2px var(--s4) var(--s3) 0;font-size:14px;line-height:1.4;color:var(--dim)}
+.stcloud .btn{grid-column:1/3;margin-right:var(--s4);min-height:48px}
+.stcloudx{width:48px;height:48px;padding:0;background:none;border:0;color:var(--mute);font-size:24px;line-height:1;cursor:pointer}
+#cl_head:focus{outline:none}   /* nur Einstieg für den Screenreader, kein Bedienelement */
+#cl_card{scroll-margin-top:calc(64px + env(safe-area-inset-top))}   /* Sprungziel unter der festen Kopfzeile */
+
+/* Einstellungen: Karte zum Auf- und Zuklappen, im Kopf eine kurze Zusammenfassung */
+.setfold>summary{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:var(--s3);min-height:48px;cursor:pointer;list-style:none}
+.setfold>summary::-webkit-details-marker{display:none}
+.setfold>summary h3{margin:0}
+.setfold>summary em{grid-column:1;font-style:normal;font-size:15px;line-height:1.35;color:var(--tx);overflow-wrap:anywhere}
+.setfold>summary em:empty{display:none}
+.setfold>summary::after{content:'›';grid-column:2;grid-row:1/3;color:var(--mute);font-size:22px;line-height:1;transition:transform .18s}
+.setfold[open]>summary::after{transform:rotate(90deg)}
+.setfold>summary:has(em:empty)::after{grid-row:1}
+@media (prefers-reduced-motion:reduce){.setfold>summary::after{transition:none}}
+
+/* Grenzwerte des Reglements im Setup-Formular (updateLimits): grau = Angabe, rot = außerhalb */
+.fcap{padding:var(--s2) 0}
+/* Reglement: Auswahl über die ganze Breite, sonst wäre die Klasse am Ende abgeschnitten */
+.fw[data-fkey="rules"]>label:not(:has(textarea)){flex-direction:column;align-items:stretch;justify-content:center;gap:var(--s1);padding:var(--s2) 0}
+.fw[data-fkey="rules"]>label:not(:has(textarea))>select{flex:none;width:100%;text-align-last:left}
+@media (max-width:359px){.fw[data-fkey="rules"]>label:not(:has(textarea))>select{padding:8px 2px;font-size:13px}}
+.lim{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--mute)}
+.lim[hidden]{display:none}
+.lim.out{color:var(--bad-tx)}
+.kartsvg .kout{fill:var(--bad-tx)}
+.shlab>.lim{margin-top:var(--s2);font-size:14px}
+.stepper input.out:not(.bad){border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.fw>label:not(:has(textarea))>input.out{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.grp>summary em.out{color:var(--bad-tx);font-weight:600}

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0b1a2c">
+<title>KartLab (Test)</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="web-icon-192.png">
+<meta name="apple-mobile-web-app-title" content="KartLab">
+<link rel="apple-touch-icon" href="web-icon-192.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="web.css">
+<script>try { if (localStorage.getItem('kl_sun') === '1') { document.documentElement.classList.add('sun'); document.querySelector('meta[name="theme-color"]').content = '#eef2f7'; } } catch (e) {}</script>
+</head>
+<body>
+
+<header id="top">
+  <button id="backBtn" class="icon hidden" aria-label="Zurück">‹</button>
+  <h1 id="title">Sessions</h1>
+  <span id="saveState" class="savest hidden" role="status" aria-live="polite"></span>
+  <button id="headAction" class="icon hidden" aria-label="Weitere Aktionen" aria-haspopup="dialog">&#x22EF;</button>
+  <!-- Zahnrad: Pfad aus Feather Icons „settings“ (MIT-Lizenz) -->
+  <button id="setBtn" class="icon" aria-label="Daten und Einstellungen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  <button id="sunBtn" class="icon sunbtn" aria-label="Sonnenmodus (hell)">&#9728;&#xFE0E;</button>
+</header>
+
+<main id="main">
+
+  <!-- ============ START ============ -->
+  <section id="view-start" class="view">
+    <div class="startwrap">
+      <div class="starthero">
+        <img src="logo.svg" class="startlogo" alt="KartLab">
+        <div id="st_last" class="startlast"></div>
+      </div>
+      <!-- eine Hauptaktion: neue Session -->
+      <button id="st_new" class="bigbtn primary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><b>Neue Session</b><small>Strecke über GPS, Wetter automatisch</small></button>
+      <!-- Hinweis auf die freiwillige Cloud (renderCloudHint): nur solange nichts eingeschaltet und niemand angemeldet ist -->
+      <section id="st_cloud" class="stcloud" aria-labelledby="st_cloud_t" hidden>
+        <b id="st_cloud_t">Du bist noch nicht angemeldet</b>
+        <button id="st_cloud_x" class="stcloudx" type="button" aria-label="Hinweis ausblenden">×</button>
+        <p>Mit der freiwilligen Cloud-Sicherung sind deine Daten auch bei Handywechsel da, außer Fotos.</p>
+        <button id="st_cloud_go" class="btn ghost" type="button">Anmelden</button>
+      </section>
+      <button id="st_resume" class="bigbtn resume hidden"></button>
+      <div id="st_stats" class="startstats"></div>
+      <div class="stgroup">
+        <button id="st_open" class="bigbtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><b>Sessions</b><small id="st_open_sub"></small></button>
+        <button id="st_cmp" class="bigbtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12M15 3l4 4-4 4M17 17H5M9 13l-4 4 4 4"/></svg><b>Vergleichen</b><small>zwei Setups gegenüberstellen</small></button>
+        <button id="st_wiki" class="bigbtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h9"/></svg><b>Wiki</b><small>Abstimmung, Reglement, eigene Notizen</small></button>
+      </div>
+      <button id="st_feedback" class="btn ghost fbbtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg> Feedback an den Entwickler</button>
+      <div class="adslot" id="ad_start" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============ SESSIONS ============ -->
+  <section id="view-sessions" class="view hidden">
+    <div class="toolbar">
+      <input id="sessSearch" type="search" placeholder="Suchen (Strecke, Notiz, Datum)…">
+      <div class="row2" style="margin-top:6px">
+        <select id="sessTrack"><option value="">Alle Strecken</option></select>
+        <select id="sessSort">
+          <option value="date">neueste zuerst</option>
+          <option value="best">Bestzeit zuerst</option>
+          <option value="track">nach Strecke</option>
+        </select>
+        <select id="sessSrc" hidden>
+          <option value="">Alle Quellen</option>
+          <option value="app">In der App erfasst</option>
+          <option value="import">Importiert</option>
+        </select>
+      </div>
+    </div>
+    <div id="sessList" class="list"></div>
+    <div class="adslot" id="ad_sessions" hidden></div>
+    <button id="newSess" class="fab">+</button>
+  </section>
+
+  <!-- ============ SESSION EDITOR ============ -->
+  <section id="view-session" class="view hidden">
+    <div id="turnBar" class="turnbar"></div>
+
+    <details class="grp" id="grp_meta">
+      <summary><span>⌂</span> Session <em id="meta_sum"></em></summary>
+      <div class="grpbody">
+        <div class="row2">
+          <label>Datum<input id="s_date" type="date"></label>
+          <label>Zeit<input id="s_time" type="time"></label>
+        </div>
+        <label>Strecke
+          <select id="s_track"></select>
+        </label>
+        <div class="row2">
+          <label>Session<select id="s_type"></select></label>
+          <label>Fahrer<input id="s_driver" type="text"></label>
+        </div>
+      </div>
+    </details>
+
+    <!-- Kart-Skizze nur noch einmal, als eigener Hauptpunkt (seit 2.17) -->
+    <details class="grp" id="grp_blick" open>
+      <summary><span>◉</span> Auf einen Blick <em id="blick_sum"></em></summary>
+      <div class="grpbody">
+        <div class="ksk" data-mode="reifen"></div>
+        <div id="blick_info"></div>
+      </div>
+    </details>
+
+    <details class="grp" open>
+      <summary><span>⏱</span> Rundenzeiten <em id="lap_sum"></em></summary>
+      <div class="grpbody">
+        <div id="drvCfg"></div>
+        <div class="btnrow">
+          <button id="swScreen" class="btn">⏱ Stoppuhr-Screen öffnen</button>
+        </div>
+        <div class="btnrow">
+          <button id="swStart" class="btn">Stoppuhr starten</button>
+          <button id="swReset" class="btn ghost">Alle Fahrer auf 0</button>
+        </div>
+        <div id="swLapBtns" class="lapbtns"></div>
+        <div class="btnrow">
+          <select id="lapWho" style="max-width:44%"></select>
+          <input id="lapInput" type="text" inputmode="decimal" placeholder="45.123 / 1:02.345">
+          <button id="lapAdd" class="btn" style="max-width:52px">+</button>
+        </div>
+        <div id="lapImport" hidden></div>
+        <div id="lapTable"></div>
+        <div id="lapStats"></div>
+        <div id="lapPerf" class="perf">
+          <div class="hint">Vom Laptimer ablesen (optional):</div>
+          <div class="row3">
+            <label>Drehzahl min<input data-perf="rpmMin" type="text" inputmode="numeric" placeholder="z. B. 6500"></label>
+            <label>Drehzahl max<input data-perf="rpmMax" type="text" inputmode="numeric" placeholder="z. B. 14500"></label>
+            <label>km/h max<input data-perf="vMax" type="text" inputmode="decimal" placeholder="z. B. 104"></label>
+          </div>
+          <div id="perfMsg" class="hint perfmsg" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </details>
+
+    <div class="sechead">
+      <h3>Setup im Detail</h3>
+      <div class="segtog" role="group" aria-label="Welche Felder">
+        <button id="relMine" type="button" aria-pressed="false">Meine Felder</button>
+        <button id="relAll" type="button" aria-pressed="true">Alle Felder</button>
+      </div>
+      <div id="relHint" class="hint"></div>
+    </div>
+
+    <div id="setupGroups"></div>
+
+    <details class="grp" id="grp_weather">
+      <summary><span>☁</span> Wetter <em id="w_sum"></em></summary>
+      <div class="grpbody">
+        <div class="btnrow">
+          <button id="w_fetch" class="btn">Wetter automatisch abrufen</button>
+          <button id="w_gps" class="btn ghost">GPS an Strecke speichern</button>
+        </div>
+        <div id="w_status" class="hint"></div>
+        <div id="w_fields" class="fields"></div>
+        <div id="w_density" class="density"></div>
+      </div>
+    </details>
+
+    <details class="grp" id="grp_check">
+      <summary><span>✓</span> Checkliste vor dem Start <em id="ck_sum"></em></summary>
+      <div class="grpbody">
+        <div id="ck_list"></div>
+        <div class="btnrow">
+          <button id="ck_reset" class="btn ghost">Haken entfernen</button>
+          <button id="ck_edit" class="btn ghost">Punkte bearbeiten</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="grp" id="grpTele" hidden>
+      <summary><span>∿</span> Messdaten <em id="tele_sum"></em></summary>
+      <div class="grpbody" id="teleBody"></div>
+    </details>
+
+    <details class="grp">
+      <summary><span>◔</span> Kurven-Feedback <em id="cf_sum"></em></summary>
+      <div class="grpbody">
+        <div id="cf_layout" class="layoutwrap"></div>
+        <div id="cf_list"></div>
+        <div class="hint">Kurven werden im Streckenprofil angelegt (Menü → Strecken).</div>
+      </div>
+    </details>
+
+    <details class="grp">
+      <summary><span>✎</span> Notizen / Fazit</summary>
+      <div class="grpbody">
+        <label>Fahrerfeedback<textarea id="s_feedback" rows="4"></textarea></label>
+        <label>Änderungen für nächste Session<textarea id="s_next" rows="3"></textarea></label>
+      </div>
+    </details>
+
+    <div class="hint savehint">Alles wird automatisch gespeichert. Kopieren, Setup laden oder
+      löschen: oben rechts über <b>⋯</b>.</div>
+    <!-- ausgelöst über das ⋯-Menü im Kopf (openSessionMenu) -->
+    <div hidden>
+      <button id="s_copy">Als neue Session kopieren</button>
+      <button id="s_base">Setup als Basis speichern</button>
+      <button id="s_load">Setup laden</button>
+      <button id="s_wiki">Als Erfahrung ins Wiki</button>
+      <button id="s_del">Session löschen</button>
+    </div>
+    <!-- Hauptaktion: Turn beenden (bleibt unten über der Leiste stehen) -->
+    <div class="turnend"><button id="turnEnd" type="button" class="btn primary"><b>Turn beenden</b><small>Runden sichern, nächster Turn mit gleichem Setup</small></button></div>
+  </section>
+
+  <!-- ============ TRACKS ============ -->
+  <section id="view-tracks" class="view hidden">
+    <div class="toolbar">
+      <input id="trackSearch" type="search" placeholder="Strecke suchen…" aria-label="Strecke suchen">
+      <div id="trackCountry" class="chips" role="group" aria-label="Land" hidden></div>
+    </div>
+    <div id="trackList"></div>
+    <button id="newTrack" class="fab">+</button>
+  </section>
+
+  <!-- ============ TRACK EDITOR ============ -->
+  <section id="view-track" class="view hidden">
+    <!-- Best of: Setup der schnellsten Runde, trocken/nass (bestof.js, seit v2.16) -->
+    <!-- Strecke üben: Kartspiel auf der Streckenform (spiel.js), nur bei Strecken mit Layoutlinie.
+         Oben, damit die kompakte Kachel nicht unter dem langen Best of verschwindet -->
+    <div id="t_game" hidden></div>
+    <div id="t_best" class="card" hidden></div>
+    <div class="card">
+      <label>Name<input id="t_name" type="text"></label>
+      <label>Land<select id="t_country"></select></label>
+      <div class="row2">
+        <label>Breite (lat)<input id="t_lat" type="number" step="0.00001"></label>
+        <label>Länge (lon)<input id="t_lon" type="number" step="0.00001"></label>
+      </div>
+      <div id="t_approx" class="hint"></div>
+      <div class="btnrow">
+        <button id="t_gps" class="btn ghost">Aktuelle GPS-Position übernehmen</button>
+      </div>
+      <label>Notizen zur Strecke<textarea id="t_note" rows="3"></textarea></label>
+    </div>
+
+    <div class="card">
+      <h3>Streckenlayout</h3>
+      <div class="btnrow">
+        <label class="btn ghost filelbl">Bild wählen<input id="t_img" type="file" accept="image/*" hidden></label>
+        <button id="t_imgDel" class="btn ghost">Bild entfernen</button>
+      </div>
+      <div class="hint">Foto/Screenshot des Layouts laden, dann in den Modus „Kurve setzen“ wechseln und auf die Kurven tippen.</div>
+      <div class="btnrow">
+        <button id="t_recStart" class="btn">Runde per GPS aufzeichnen</button>
+        <button id="t_recStop" class="btn danger hidden">Aufzeichnung beenden</button>
+      </div>
+      <div class="btnrow">
+        <label class="btn ghost filelbl">Layout aus KML/GPX-Datei<input id="t_kml" type="file" accept=".kml,.gpx,application/vnd.google-earth.kml+xml,application/gpx+xml" hidden></label>
+        <button id="t_ltlayout" class="btn ghost" type="button">Layout aus Laptimer-Datei</button>
+      </div>
+      <div id="t_recinfo" class="hint">Alternativ eine Runde langsam abfahren – die App zeichnet die
+        GPS-Spur auf und erzeugt daraus ein maßstabsgetreues Layout mit Längenangabe.</div>
+      <div class="btnrow">
+        <button id="t_addMode" class="btn">Kurve setzen: AUS</button>
+        <button id="t_undo" class="btn ghost">Letzte Kurve löschen</button>
+      </div>
+      <div class="btnrow">
+        <button id="t_secMode" class="btn">Sektorpunkt setzen: AUS</button>
+        <button id="t_secUndo" class="btn ghost">Letzten Sektorpunkt löschen</button>
+      </div>
+      <div class="btnrow"><button id="t_secFromImg" class="btn ghost hidden">Sektoren aus Bild übernehmen</button></div>
+      <div class="hint">Sektorpunkte: <b>Punkt 1 ist Start/Ziel</b>, danach bis zu drei weitere
+        Punkte im Streckenverlauf. Bei vier Punkten wird die Runde aus vier Sektorzeiten gebildet.</div>
+      <div id="t_secinfo" class="hint"></div>
+      <div id="t_layout" class="layoutwrap"></div>
+      <div id="t_corners" class="cornerlist"></div>
+    </div>
+
+    <!-- Zusammengelegte Strecken wieder trennen (aus meta tracks_merged, seit 2.16.x) -->
+    <div id="t_split" class="card" hidden></div>
+
+    <div class="btnrow pad">
+      <button id="t_save" class="btn primary">Speichern</button>
+      <button id="t_del" class="btn danger">Strecke löschen</button>
+    </div>
+  </section>
+
+  <!-- ============ STOPPUHR (eigener Screen) ============ -->
+  <section id="view-watch" class="view hidden">
+    <div class="wtop">
+      <div id="wa_track" class="wtrk"></div>
+      <div id="wa_clock" class="wclock">0.0</div>
+      <div id="wa_state" class="wstate"></div>
+    </div>
+    <div id="wa_btns" class="wbtns"></div>
+    <div class="wctl">
+      <button id="wa_run" class="wrun">START</button>
+      <button id="wa_reset" class="wreset">Alle Fahrer auf 0</button>
+    </div>
+    <button id="wa_turn" class="wreset wturn hidden" type="button">Turn beenden</button>
+    <div id="wa_last" class="wlast"></div>
+    <div id="wa_layout" class="layoutwrap"></div>
+    <div class="card">
+      <label>Sektoren je Runde
+        <select id="wa_nsec">
+          <option value="1">1 – nur Rundenzeit</option>
+          <option value="2">2 Sektoren</option>
+          <option value="3">3 Sektoren</option>
+          <option value="4">4 Sektoren</option>
+        </select>
+      </label>
+      <div class="hint">Bei mehreren Sektoren wird bei jedem Tastendruck eine Sektorzeit erfasst.
+        Sind alle Sektoren der Runde erfasst, bildet ihre Summe die Rundenzeit.
+        Die Punkte lassen sich unter <b>Strecken → Streckenlayout</b> markieren.</div>
+      <div id="wa_volrow" class="hidden" data-nodirty="1">
+        <label class="chk"><input id="wa_vol" type="checkbox" checked> Lautstärketasten als Rundentaste</label>
+        <div class="hint">Lauter = Fahrer 1, leiser = Fahrer 2. Gilt, solange die Uhr läuft und dieser Bildschirm offen ist.</div>
+      </div>
+      <div id="wa_keep" class="hint"></div>
+    </div>
+  </section>
+
+  <!-- ============ STRECKE ÜBEN (Spiel, spiel.js) ============ -->
+  <section id="view-spiel" class="view hidden">
+    <div id="sp_wrap" class="spwrap">
+      <canvas id="sp_cv" class="spcv" aria-label="Spielfeld: unten lenken, bremsen und Gas geben"></canvas>
+      <div id="sp_hud" class="sphud" hidden>
+        <div class="sptop"><span id="sp_lap" class="splap"></span><span id="sp_time" class="sptime">0,0</span><span id="sp_delta" class="spdelta"></span></div>
+        <div id="sp_speed" class="spspeed"></div>
+        <div id="sp_secs"></div>
+      </div>
+      <!-- nur Anzeige: die Finger gehen ans Spielfeld (spiel.js, zoneOf) -->
+      <div id="sp_ctl" class="spctl" aria-hidden="true" hidden>
+        <div class="spwheel"><span>‹</span><i id="sp_knob"></i><span>›</span></div>
+        <div id="sp_brk" class="spped brk">Bremse</div>
+        <div id="sp_gas" class="spped gas">Gas</div>
+      </div>
+      <button id="sp_snd" type="button" class="spsnd" hidden></button>
+      <div id="sp_flash" class="spflash" role="status" aria-live="polite" hidden></div>
+      <div id="sp_start" class="sppanel">
+        <h2 id="sp_track" class="sptitle"></h2>
+        <div id="sp_best" class="spbest"></div>
+        <div id="sp_local" class="clboard" hidden></div>
+        <div id="sp_board" class="clboard" hidden></div>
+        <label>Wer fährt?<input id="sp_drv" type="text" maxlength="40" autocomplete="off" placeholder="Name"></label>
+        <div id="sp_drvchips" class="chips" role="group" aria-label="Fahrer"></div>
+        <button id="sp_names" type="button" class="cllink" hidden></button>
+        <div class="spseg" role="group" aria-label="Lenken">
+          <button id="sp_ctap" type="button" class="chip">Daumen</button>
+          <button id="sp_ctilt" type="button" class="chip">Neigen</button>
+        </div>
+        <div class="spseg" role="group" aria-label="Ton">
+          <button id="sp_son" type="button" class="chip">Ton an</button>
+          <button id="sp_soff" type="button" class="chip">Ton aus</button>
+        </div>
+        <div id="sp_help" class="hint"></div>
+        <button id="sp_go" type="button" class="btn primary spgo">Los geht's</button>
+        <button id="sp_del" type="button" class="btn ghost spdel" hidden></button>
+        <div id="sp_osm" class="osmcredit" hidden>Kartendaten © OpenStreetMap-Mitwirkende (ODbL)</div>
+      </div>
+      <div id="sp_end" class="sppanel" hidden>
+        <h2 id="sp_etitle" class="sptitle"></h2>
+        <div id="sp_etotal" class="sptotal"></div>
+        <div id="sp_esub" class="hint"></div>
+        <div id="sp_elaps"></div>
+        <button id="sp_again" type="button" class="btn primary spgo">Nochmal fahren</button>
+        <button id="sp_back" type="button" class="btn ghost">Fahrer oder Lenkung wechseln</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPARE ============ -->
+  <section id="view-compare" class="view hidden">
+    <div class="card" id="c_pick">
+      <label>Session A<select id="c_a"></select></label>
+      <label>Session B<select id="c_b"></select></label>
+      <div class="btnrow"><button id="c_go" class="btn primary">Vergleichen</button></div>
+      <label class="chk"><input id="c_diff" type="checkbox" checked> nur Unterschiede</label>
+    </div>
+    <div class="card empty hidden" id="c_none">Zum Vergleichen brauchst du zwei Sessions auf derselben Strecke. Nach dem nächsten Lauf auf einer Strecke, die du schon gefahren bist, geht es hier los.</div>
+    <div id="c_out"></div>
+  </section>
+
+  <!-- ============ ABSTIMMUNG ============ -->
+  <section id="view-tune" class="view hidden">
+    <div class="tabs">
+      <button id="tuneTabA" class="btn primary">Assistent</button>
+      <button id="tuneTabB" class="btn ghost">Auswertung</button>
+      <button id="tuneTabC" class="btn ghost">Wiki</button>
+    </div>
+    <div id="tune_assist"><div id="tune_sketch" class="card hidden"></div></div>
+    <div id="tune_data" class="hidden"></div>
+    <div id="tune_wiki" class="hidden">
+      <div class="toolbar" id="wk_searchbar"><input id="wk_search" type="search" placeholder="Wiki durchsuchen…"></div>
+      <div id="wk_tools">
+        <div class="btnrow">
+          <button id="wk_new" class="btn">+ Neuer Eintrag</button>
+        </div>
+        <div class="btnrow">
+          <button id="wk_exp" class="btn ghost">Wiki exportieren</button>
+          <button id="wk_imp" class="btn ghost">Wiki importieren</button>
+        </div>
+      </div>
+      <input id="wk_file" type="file" accept="application/json,.json" hidden>
+      <div id="wk_list" class="list"></div>
+      <div id="wk_view" class="hidden">
+        <article id="wk_read" class="wkread"></article>
+        <div class="btnrow">
+          <button id="wk_back" class="btn ghost">Zur Übersicht</button>
+          <button id="wk_editBtn" class="btn">Bearbeiten</button>
+        </div>
+      </div>
+      <div id="wk_edit" class="hidden">
+        <div class="card">
+          <label>Titel<input id="wk_title" type="text"></label>
+          <label>Schlagworte (Komma)<input id="wk_tags" type="text" placeholder="Fahrwerk, Untersteuern"></label>
+          <label>Inhalt<textarea id="wk_body" rows="16"></textarea></label>
+          <div class="hint">Formatierung: „## “ am Zeilenanfang = Zwischenüberschrift, „- “ = Aufzählung, eingerückte Zeile darunter = Erklärung. Links werden automatisch anklickbar.</div>
+        </div>
+        <div class="btnrow">
+          <button id="wk_save" class="btn primary">Speichern</button>
+          <button id="wk_close" class="btn ghost">Abbrechen</button>
+          <button id="wk_del" class="btn danger">Löschen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="view-settings" class="view hidden">
+    <!-- seit 22.12.2026 oben: das, was man vor dem ersten Testtag einmal festlegt -->
+    <details class="card setfold" id="x_basicsFold" open>
+      <summary><h3>Grundeinstellung</h3><em id="x_basicsSum"></em></summary>
+      <div class="hint" data-noclamp>Einmal festlegen: Jede neue Session übernimmt diese Werte, dort bleiben sie änderbar. Bestehende Sessions bleiben, wie sie sind.</div>
+      <div class="basics"><label>Fahrer<input id="x_driver" type="text" placeholder="z. B. Max" autocomplete="off"></label></div>
+      <div id="x_basics" class="basics"></div>
+      <div class="btnrow"><button id="x_basicsFromLast" class="btn ghost">Aus letzter Session</button><button id="x_saveBasics" class="btn primary">Speichern</button></div>
+    </details>
+    <div class="card">
+      <h3>Gespeicherte Setups (Basis)</h3>
+      <div id="x_bases"></div>
+    </div>
+    <div class="card">
+      <h3>Daten</h3>
+      <div class="hint">Alles wird auf diesem Gerät gespeichert. Ohne Konto, ohne Netz.<span id="cl_datahint"> Eine Cloud-Sicherung kannst du unten freiwillig einschalten.</span></div>
+      <div class="datagrp">Sichern</div>
+      <div class="btnrow"><button id="x_export" class="btn">Backup exportieren (JSON)</button></div>
+      <div class="btnrow"><button id="x_import" class="btn ghost">Backup importieren</button></div>
+      <div class="btnrow"><button id="x_autorestore" class="btn ghost">Automatische Sicherungen</button></div>
+      <input id="x_file" type="file" accept="application/json,.json" hidden>
+      <!-- seit v2.16: Auswertung in Excel getrennt vom Sichern -->
+      <div class="datagrp">Auswerten in Excel</div>
+      <div class="btnrow"><button id="x_csv" class="btn ghost">Sessions (CSV)</button></div>
+      <div class="btnrow"><button id="x_csvlaps" class="btn ghost">Einzelrunden (CSV)</button></div>
+      <div class="hint">Öffnet sich direkt in Excel: eine Zeile je Session (mit Setup und Wetter) bzw. je Runde.</div>
+      <div class="datagrp">Laptimer</div>
+      <div class="btnrow"><button id="x_ltimport" class="btn ghost">Laptimer-Datei importieren</button></div>
+      <input id="x_ltfile" type="file" accept=".uni,.zip,.csv,.txt,.tsv" multiple hidden>
+      <div class="hint">Unipro (.uni), Alfano 6 (ZIP aus der ADA-App), AiM MyChron (CSV aus Race Studio) sowie CSV/TXT-Exporte z. B. von Off Camber Data. Importierte Sessions sind mit ⤓ markiert.</div>
+      <div id="x_status" class="hint"></div>
+    </div>
+    <!-- Cloud-Sicherung und Online-Bestenliste (cloud.js): beides freiwillig, standardmäßig aus -->
+    <div class="card" id="cl_card">
+      <h3 id="cl_head" tabindex="-1">Cloud und Bestenliste</h3>
+      <div id="cl_status" class="hint clstatus" role="status" aria-live="polite"></div>
+      <div id="cl_intro">
+        <div class="hint" data-hc="1">Daten sichern, Spielzeiten vergleichen, bei Setup-Auswertungen helfen. Freiwillig und einzeln abschaltbar. Du siehst vorher, was wohin geht.</div>
+        <div class="hint" data-hc="1">Im nächsten Schritt meldest du dich mit Google an. Dort kannst du auch nur die Cloud-Sicherung wählen.</div>
+        <div class="btnrow"><button id="cl_all" class="btn primary">Alles einschalten …</button></div>
+      </div>
+      <div id="cl_opts" hidden>
+      <label class="chk" data-nodirty="1"><input id="cl_cloud" type="checkbox"> Cloud-Sicherung</label>
+      <div class="hint">Sessions, Strecken, Setups, Wiki und Einstellungen in der KartLab-Cloud sichern und zwischen deinen Geräten abgleichen – Anmeldung mit Google. Fotos bleiben auf diesem Gerät. Zunächst kostenlos, später voraussichtlich kostenpflichtig – nur mit deiner Zustimmung.</div>
+      <label class="chk" data-nodirty="1"><input id="cl_board" type="checkbox"> Online-Bestenliste in „Strecke üben“</label>
+      <div class="hint">Nur deine beste Spielrunde je Strecke: Spitzname, Rundenzeit, Sektorzeiten, Datum. Es zählen nur Runden ab dem Einschalten.</div>
+      <div id="cl_boardinfo" class="hint" role="status" data-hc="1" hidden></div>
+      <div id="cl_nickrow" hidden>
+        <label>Spitzname<input id="cl_nick" type="text" maxlength="20" autocomplete="off" placeholder="3–20 Zeichen"></label>
+        <div class="btnrow"><button id="cl_nicksave" class="btn ghost">Spitzname speichern</button></div>
+      </div>
+      <label class="chk" data-nodirty="1"><input id="cl_share" type="checkbox"> Setups für Auswertungen teilen</label>
+      <div class="hint">Setup, Wetter und Zeiten deiner Sessions auf Standardstrecken, unter einer Zufallskennung statt deines Namens. Damit wertet KartLab aus, welche Setups wo funktionieren. Andere Nutzer sehen sie nicht.</div>
+      </div>
+      <div id="cl_shareinfo" class="hint" role="status" hidden></div>
+      <div id="cl_acct" hidden>
+        <div class="datagrp">Konto</div>
+        <div class="btnrow"><button id="cl_sync" class="btn ghost">Jetzt abgleichen</button></div>
+        <div class="btnrow"><button id="cl_trash" class="btn ghost" hidden>Papierkorb</button></div>
+        <div class="btnrow"><button id="cl_out" class="btn ghost">Abmelden</button></div>
+        <div class="btnrow"><button id="cl_delacct" class="btn ghost cldanger">Konto und Cloud-Daten löschen</button></div>
+        <a class="extlink" href="https://fsa-kartlab.github.io/kartlab-datenschutz/konto-loeschen/" target="_blank" rel="noopener">Konto ohne App löschen (Webseite)</a>
+      </div>
+      <div class="hint">Nur für Erwachsene. Junior-Fahrer nutzen das Konto eines Elternteils.</div>
+      <a class="extlink" href="https://fsa-kartlab.github.io/kartlab-datenschutz/" target="_blank" rel="noopener">Datenschutzerklärung</a>
+    </div>
+    <div class="card">
+      <h3>Sniper-Raster (Schema)</h3>
+      <div class="hint">Das Schema ist der Ablesetafel nachgebaut: FORWARD oben, CAMBER rechts (POS oben / NEG unten), TOE unten (OUT links / IN rechts). Falls deine Tafel andere Teilung hat, hier anpassen.</div>
+      <div class="row2">
+        <label>Spalten<input id="g_cols" type="number" min="2" max="20" step="1"></label>
+        <label>Zeilen<input id="g_rows" type="number" min="2" max="30" step="1"></label>
+      </div>
+      <div class="row2">
+        <label>Nullpunkt: senkrechte Linie<input id="g_zx" type="number" min="0" step="1"></label>
+        <label>Nullpunkt: waagerechte Linie<input id="g_zy" type="number" min="0" step="1"></label>
+      </div>
+      <div class="hint">Der Nullpunkt liegt auf einem Linienkreuz. Gezählt wird ab der äußeren Linie: 0 = links bzw. oben. Bei 6 Spalten ist 3 die Mittellinie.<br>
+      Skala fest: eine ganze Linie = 2 mm pro Seite, ein Mittelpunkt = 1 mm pro Seite. Ein volles Kästchen auf beiden Seiten = 4 mm Gesamtkorrektur.</div>
+      <div id="g_prev"></div>
+    </div>
+    <div class="card">
+      <h3>Sniper-Raster Foto-Vorlage</h3>
+      <div class="hint">Einmal ein Foto/Scan deines Sniper-V2-Rasters hinterlegen. Es wird in jeder neuen Session als Hintergrund für die Markierung verwendet.</div>
+      <div id="x_rasterPrev"></div>
+      <div class="btnrow">
+        <label class="btn ghost filelbl">Rasterbild wählen<input id="x_raster" type="file" accept="image/*" hidden></label>
+        <button id="x_rasterDel" class="btn ghost">Entfernen</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Meine Felder (★)</h3>
+      <div id="x_rel" class="hint"></div>
+      <div class="btnrow"><button id="x_relClear" class="btn ghost">Alle Sterne entfernen</button></div>
+    </div>
+    <div class="card">
+      <h3>Darstellung</h3>
+      <label class="chk" data-nodirty="1"><input id="x_sketch" type="checkbox"> Kart-Skizze bei Reifen und Fahrwerk</label>
+      <div class="hint">Schlichte Draufsicht mit allen Werten auf einen Blick: Luftdruck je Rad, Spurweiten, Übersetzung, Achse. Erscheint bei Reifen, Fahrwerk und in der Abstimmung. Antippen trägt den Wert direkt ein.</div>
+      <label class="chk" data-nodirty="1"><input id="x_sun" type="checkbox"> Sonnenmodus (hell, für direkte Sonne)</label>
+      <div class="hint">Auch oben rechts über ☀ umschaltbar.</div>
+    </div>
+    <!-- Bedienung (seit v2.16): kurze Anleitung für Nutzer, statisch – keine Daten, keine Migration -->
+    <div class="card howtohead">
+      <h3>Bedienung</h3>
+      <div class="hint" data-noclamp>Kurz erklärt, wie die wichtigsten Funktionen gehen. Zum Aufklappen antippen.</div>
+    </div>
+    <details class="grp howto">
+      <summary><span>⚑</span> Strecke üben</summary>
+      <div class="grpbody">
+        <p>Ein kleines Spiel: Du fährst die echte Streckenform auf Zeit ab – ideal für Kinder zum Kennenlernen der Bahn.</p>
+        <ul>
+          <li><b>Start:</b> Strecken → Strecke öffnen → Kachel „Strecke üben“. Namen eintragen, Lenkung wählen, „Los geht's“.</li>
+          <li><b>Gas und Bremse:</b> eigene Flächen unten. Ohne Finger rollt das Kart aus.</li>
+          <li><b>Lenken „Daumen“:</b> linker Daumen im Feld ‹ ›. Je weiter außen, desto stärker, Mitte = geradeaus.</li>
+          <li><b>Lenken „Neigen“:</b> Handy flach oder aufrecht halten und nach links oder rechts neigen. Die Haltung beim Start ist geradeaus. Rechter Daumen Gas, linker Daumen Bremse.</li>
+          <li><b>Ton:</b> Motor, Reifen und Startampel sind zu hören. Abschalten mit „Ton aus“ im Startbild oder mit dem Lautsprecher-Knopf rechts oben während der Fahrt.</li>
+          <li><b>Drei Runden</b> auf Zeit. Im Gras wird das Kart langsamer. Wer abkürzt, bekommt keine Bestzeit.</li>
+          <li><b>Geist:</b> Deine beste Runde fährt halbdurchsichtig mit, wenn du denselben Namen einträgst. Oben steht der Abstand in Sekunden.</li>
+          <li><b>Bestzeiten</b> je Fahrer und Strecke liegen auf diesem Gerät und reisen im Backup mit. Nur mit eingeschalteter Online-Bestenliste geht auch deine beste Runde ab dem Einschalten dorthin. Löschen über den Knopf auf dem Startbild.</li>
+          <li><b>Namen aufräumen:</b> „Namen entfernen“ unter der Fahrer-Auswahl. Sessions bleiben erhalten.</li>
+          <li>Die Kachel gibt es nur bei Strecken mit Layout (Streckenlinie), nicht bei eigenen Fotos.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="grp howto">
+      <summary><span>◎</span> Strecken finden</summary>
+      <div class="grpbody">
+        <ul>
+          <li>Über 60 Strecken in Deutschland, Italien und Belgien sind schon dabei.</li>
+          <li>Unter Strecken oben suchen (Name oder Notiz) oder über die Länder-Chips filtern. Die Auswahl merkt sich die App.</li>
+          <li>Strecken, auf denen du schon gefahren bist, stehen oben unter „Deine Strecken“.</li>
+          <li>Nicht dabei? Unten rechts auf + tippen. Oder nach einer Suche ohne Treffer „Neue Strecke“ – der Suchbegriff wird zum Namen.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="grp howto">
+      <summary><span>◷</span> Sektoren übernehmen</summary>
+      <div class="grpbody">
+        <ul>
+          <li>Zeigt das Streckenbild schon S1, S2 …, in der Streckenansicht „Sektoren aus Bild übernehmen“ antippen, dann „Speichern“.</li>
+          <li>Danach stoppt die Stoppuhr die Sektorzeiten. Hast du schon eigene Sektorpunkte, fragt die App vorher.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="grp howto">
+      <summary><span>★</span> Best of trocken / nass</summary>
+      <div class="grpbody">
+        <ul>
+          <li>In der Streckenansicht zeigen zwei Kacheln deine schnellste Runde bei Trockenheit und bei Nässe – mit Datum, Wetter und Setup.</li>
+          <li>Trocken oder nass kommt aus dem Wetterfeld „Streckenzustand“ der Session (sonst aus dem Niederschlag).</li>
+          <li>„Neue Session mit diesem Setup“ legt eine Session für heute mit diesem Setup an, das Wetter trägst du neu ein.</li>
+          <li>Bei mehreren Fahrern über die Fahrer-Chips wechseln – Zeiten werden nie vermischt.</li>
+          <li><b>Lila ★ in der Sessionliste:</b> die schnellste Session auf dieser Strecke (gültige Runden, bei Gleichstand die zuerst gefahrene). Lila wie in der Formel 1 heißt immer „Bestzeit“: in der Turn-Leiste und in der Testtag-Übersicht der schnellste Turn des Tages.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="grp howto">
+      <summary><span>⇄</span> Sessions vergleichen</summary>
+      <div class="grpbody">
+        <ul>
+          <li>Im Reiter „Vergleich“ werden nur Sessions derselben Strecke verglichen.</li>
+          <li>Erst Session A wählen, dann bietet B die übrigen Sessions dieser Strecke an.</li>
+          <li>Dafür braucht es mindestens zwei Sessions auf einer Strecke.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="grp howto">
+      <summary><span>▦</span> Auswerten in Excel</summary>
+      <div class="grpbody">
+        <ul>
+          <li>Hier in den Einstellungen unter „Auswerten in Excel“: „Sessions (CSV)“ = eine Zeile je Session mit Setup und Wetter, „Einzelrunden (CSV)“ = eine Zeile je Runde.</li>
+          <li>Die Dateien öffnen sich direkt in Excel, Zahlen mit Komma.</li>
+          <li>Zum Sichern aller Daten weiter „Backup exportieren“ nutzen – CSV ist nur zum Auswerten.</li>
+        </ul>
+      </div>
+    </details>
+    <div class="card">
+      <h3>Feedback</h3>
+      <div class="hint">Fehler gefunden, etwas fehlt oder stört? Der Knopf öffnet deine Mail-App
+        mit einer vorbereiteten Nachricht an den Entwickler. Version und Gerät stehen automatisch
+        darin, damit ein Fehler nachvollziehbar ist.</div>
+      <div class="btnrow"><button id="x_feedback" class="btn primary">Feedback senden</button></div>
+    </div>
+    <div class="card">
+      <h3>Info</h3>
+      <div style="text-align:center;margin:4px 0 10px"><img src="logo.svg" alt="KartLab" style="width:150px;border-radius:14px"></div>
+      <div class="hint" data-noclamp><b>KartLab</b> von <b id="x_provider"></b> – Tune it. Log it.<br><span id="x_ver">Version 2.18.4 · lokal</span> · Rotax Max EVO Junior / OTK Kosmic / Mojo D2<br>
+      Wetterdaten: Open-Meteo (kostenlos, ohne Konto). Streckenkoordinaten: eigene Laptimer-Dateien (.otrack) und eine Laptimer-Streckendatenbank.<br>
+      Streckenlayouts mit OSM-Vermerk: Kartendaten © OpenStreetMap-Mitwirkende, verfügbar unter der Open Database License (ODbL), openstreetmap.org/copyright.</div>
+      <a class="extlink" href="https://fsa-kartlab.github.io/kartlab-datenschutz/" target="_blank" rel="noopener">Datenschutzerklärung</a>
+    </div>
+  </section>
+
+</main>
+
+<nav id="nav">
+  <button data-v="start" class="active"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/></svg></span>Start</button>
+  <button data-v="sessions"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg></span>Sessions</button>
+  <button data-v="tracks"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18c-2.5 0-4-1.8-4-4s1.6-3.6 4-4l6-1.2c1.6-.3 2.2-1.6 3.6-2.6 1.3-.9 3.6-.4 4.2 1.4.7 2.2-.6 3.6-2.4 4.4-1.6.7-1.3 2.3-.3 3.4 1.2 1.3.2 2.6-1.4 2.6Z"/></svg></span>Strecken</button>
+  <button data-v="compare"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12M15 3l4 4-4 4M17 17H5M9 13l-4 4 4 4"/></svg></span>Vergleich</button>
+  <button data-v="tune"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h9M18 6h1M5 12h3M12 12h7M5 18h9M18 18h1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></span>Abstimmung</button>
+</nav>
+
+<div id="toast" role="status"></div>
+
+<script src="web.js"></script>
+<script src="schema.js"></script>
+<script src="raster.js"></script>
+<script src="vision.js"></script>
+<script src="layouts.js"></script>
+<script src="reglement.js"></script>
+<script src="db.js"></script>
+<!-- vor app.js: dedupeTracks beim Start braucht Spiel.remap -->
+<script src="spiel.js"></script>
+<script src="app.js"></script>
+<script src="extras.js"></script>
+<script src="bestof.js"></script>
+<script src="unipro.js"></script>
+<script src="alfano.js"></script>
+<script src="aim.js"></script>
+<script src="laptimer-csv.js"></script>
+<script src="ltdata.js"></script>
+<script src="ltimport.js"></script>
+<script src="pooldata.js"></script>
+<script src="cloud.js"></script>
+</body>
+</html>

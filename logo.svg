@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22476f"/><stop offset="1" stop-color="#14304f"/></linearGradient></defs>
+<rect width="1024" height="1024" rx="200" fill="url(#g)"/>
+<polygon points="383.2,266.5 453.9,266.5 366.7,534.1 310.5,534.1" fill="#f7f8fa"/>
+<polygon points="558.2,267.9 660.6,267.9 436.0,459.5 387.8,376.2" fill="#f7f8fa"/>
+<polygon points="564.9,370.9 564.9,484.6 720.1,484.6 678.5,534.1 469.1,534.1" fill="#f2690c"/><text x="512" y="760" text-anchor="middle" font-family="Segoe UI,Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="108" letter-spacing="15.1"><tspan fill="#f7f8fa">KART</tspan><tspan fill="#f2690c">LAB</tspan></text>
+</svg>
